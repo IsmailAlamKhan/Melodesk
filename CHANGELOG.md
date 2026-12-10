@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.14.0](https://github.com/IsmailAlamKhan/Melodesk/compare/melodesk-v0.13.3...melodesk-v0.14.0) (2026-12-10)
+
+
+### Features
+
+* a bento at the top of Home, and a cover shape for each kind of thing ([49e85fd](https://github.com/IsmailAlamKhan/Melodesk/commit/49e85fdd166545a9a4717af210bcc62523b67507))
+* a new shell (rail and floating dock), Material You colours and a new Now Playing ([e9f980b](https://github.com/IsmailAlamKhan/Melodesk/commit/e9f980b23dd17e8f76b8a13b1a9fae8d05f32d37))
+* Android work in progress, with a native YouTube Music player; not part of the releases yet ([95ad787](https://github.com/IsmailAlamKhan/Melodesk/commit/95ad7878ce56706bfb6ccdffed8a7f878bacea32))
+* Expressive shapes, a wavy seek bar, glass surfaces and Roboto Flex headings ([0df7767](https://github.com/IsmailAlamKhan/Melodesk/commit/0df7767d9e2fde864ed54094e7dc394ed2051f72))
+* Material You colour sources, scheme styles and a system accent ([9c6cfd1](https://github.com/IsmailAlamKhan/Melodesk/commit/9c6cfd1f241f2e2aa1a31ca11986caac924f30f8))
+* swipe the mini player to skip ([26f29a2](https://github.com/IsmailAlamKhan/Melodesk/commit/26f29a2a1e1dbcad53e5de941c1e856fb460d543))
+* the Rail + Dock shell, with Now Playing inside it ([cfb4736](https://github.com/IsmailAlamKhan/Melodesk/commit/cfb47366581790a03c922bbb406ebada7f32aded))
+* UI refresh across the shell, Now Playing, lyrics and cards ([c5093f8](https://github.com/IsmailAlamKhan/Melodesk/commit/c5093f8fd014a9f9dddd86b42960bd2fe8200167))
+* what's new for 0.14.0 ([8d6fb08](https://github.com/IsmailAlamKhan/Melodesk/commit/8d6fb08368418527bd93355d255e11348e3b1ceb))
+
+
+### Bug Fixes
+
+* change colours at once under Reduce motion in WebKit ([5738b5a](https://github.com/IsmailAlamKhan/Melodesk/commit/5738b5aab879f56f4476dd78dd589d66737d98bb))
+* keep karaoke from sliding sideways over its blurred cover ([a5f3eab](https://github.com/IsmailAlamKhan/Melodesk/commit/a5f3eab09b7c402c8c57967036b893dce70dd927))
+* keep the rail below the macOS window buttons ([9541382](https://github.com/IsmailAlamKhan/Melodesk/commit/9541382d289c48f8f337fb80b81ef619e40b440f))
+* keep the rail's destinations in view, no blur under Reduce effects, and checks for both ([386e65a](https://github.com/IsmailAlamKhan/Melodesk/commit/386e65a955f90ec69341069c491b699e5a947e03))
+
+### Notes
+
+* Android is not released: this version has macOS and Windows installers only.
+* CPU use while playing is about what it was. Measured in headless Chromium on a Mac, as a share of one core: Home 32% before and 33–34% now, Now Playing 41% before and 41–47% now (36% with "Reduce effects"). Windows was not measured.
+* Not yet tried: playing music in the installed app with the new interface, the system accent colour in a running app, and the new interface on Windows.
+
 ## [0.13.3](https://github.com/IsmailAlamKhan/Melodesk/compare/melodesk-v0.13.2...melodesk-v0.13.3) (2026-10-27)
 
 
