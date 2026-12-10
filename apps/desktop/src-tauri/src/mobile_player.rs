@@ -184,6 +184,21 @@ pub async fn set_visible<R: Runtime>(app: &AppHandle<R>, visible: bool) -> Resul
         .map_err(|e| e.to_string())
 }
 
+#[derive(serde::Deserialize)]
+struct AccentReply {
+    color: Option<String>,
+}
+
+/// The wallpaper colour (Android 12 and later), or none.
+pub async fn system_accent<R: Runtime>(app: &AppHandle<R>) -> Option<String> {
+    let handle = plugin_handle(app).ok()?;
+    handle
+        .run_mobile_plugin_async::<AccentReply>("systemAccent", serde_json::json!({}))
+        .await
+        .ok()?
+        .color
+}
+
 pub async fn reload<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
     let handle = plugin_handle(app)?;
     handle

@@ -1,4 +1,4 @@
-import { Button, Tooltip, cn } from '@melodesk/ui';
+import { Button, Segmented, cn } from '@melodesk/ui';
 import { useMemo, useState } from 'react';
 import { toast } from '../../app/toast';
 import { roleColors } from '../../appearance/material';
@@ -11,28 +11,13 @@ import {
   type ThemePreset,
 } from '../../appearance/themes';
 import {
-  ACCENT_PRESETS,
-  oklchToRgb,
-  toHex,
-  presetRgb,
-  type AccentPresetId,
-} from '../../appearance/color';
-import {
   useAppearance,
   type Density,
   type Direction,
   type ThemeMode,
 } from '../../appearance/store';
 import { availableLocales, localeName, useT, type MessageKey } from '../../i18n/index';
-
-const ACCENT_KEYS: Record<AccentPresetId, MessageKey> = {
-  coral: 'settings.accent.coral',
-  amber: 'settings.accent.amber',
-  green: 'settings.accent.green',
-  blue: 'settings.accent.blue',
-  purple: 'settings.accent.purple',
-  pink: 'settings.accent.pink',
-};
+import { ColorSettings } from './ColorSettings';
 
 const THEMES: { id: ThemeMode; key: MessageKey }[] = [
   { id: 'system', key: 'settings.theme.system' },
@@ -50,42 +35,6 @@ const DIRECTIONS: { id: Direction; key: MessageKey }[] = [
   { id: 'ltr', key: 'settings.direction.ltr' },
   { id: 'rtl', key: 'settings.direction.rtl' },
 ];
-
-function Segmented<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { id: T; text: string }[];
-  onChange: (v: T) => void;
-}) {
-  return (
-    <div
-      role="radiogroup"
-      aria-label={label}
-      className="flex flex-wrap gap-1 rounded-full border border-border bg-bg-elevated p-1"
-    >
-      {options.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          role="radio"
-          aria-checked={value === o.id}
-          onClick={() => onChange(o.id)}
-          className={cn(
-            'rounded-full px-3 py-1 text-sm',
-            value === o.id ? 'bg-accent text-accent-fg' : 'text-fg-muted hover:text-fg',
-          )}
-        >
-          {o.text}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 const CONTRASTS = [
   { id: 'standard', key: 'settings.contrast.standard' },
@@ -207,12 +156,13 @@ function Themes() {
 export function AppearanceSection() {
   const t = useT();
   const a = useAppearance();
-  const customHex = a.accent.kind === 'custom' ? a.accent.hex : '#7c5cff';
   return (
     <section className="flex flex-col gap-4">
       <h2 className="font-semibold">{t('settings.appearance')}</h2>
 
       <Themes />
+
+      <ColorSettings />
 
       <div className="flex flex-col gap-2">
         <span className="text-sm text-fg-muted">{t('settings.theme')}</span>
@@ -235,68 +185,6 @@ export function AppearanceSection() {
         <span className="text-xs text-fg-subtle">{t('settings.contrast.hint')}</span>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <span className="text-sm text-fg-muted">{t('settings.accent')}</span>
-        <div
-          role="radiogroup"
-          aria-label={t('settings.accent')}
-          className="flex flex-wrap items-center gap-2"
-        >
-          {ACCENT_PRESETS.map((p) => {
-            const selected = a.accent.kind === 'preset' && a.accent.id === p.id;
-            return (
-              <Tooltip key={p.id} label={t(ACCENT_KEYS[p.id])}>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  aria-label={t(ACCENT_KEYS[p.id])}
-                  onClick={() => a.update({ accent: { kind: 'preset', id: p.id } })}
-                  className={cn(
-                    'size-8 rounded-full border-2 transition-transform hover:scale-110',
-                    selected ? 'border-fg' : 'border-transparent',
-                  )}
-                  style={{ background: toHex(presetRgb(p.id)) }}
-                />
-              </Tooltip>
-            );
-          })}
-          <button
-            type="button"
-            role="radio"
-            aria-checked={a.accent.kind === 'art'}
-            onClick={() => a.update({ accent: { kind: 'art' } })}
-            className={cn(
-              'h-8 rounded-full border px-3 text-sm',
-              a.accent.kind === 'art'
-                ? 'border-fg bg-fg text-bg'
-                : 'border-border text-fg-muted hover:text-fg',
-            )}
-          >
-            {t('settings.accent.art')}
-          </button>
-          <label
-            className={cn(
-              'flex h-8 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm',
-              a.accent.kind === 'custom' ? 'border-fg' : 'border-border text-fg-muted',
-            )}
-          >
-            <span
-              className="size-4 rounded-full border border-border"
-              style={{ background: customHex }}
-            />
-            {t('settings.accent.custom')}
-            <input
-              type="color"
-              value={customHex}
-              onChange={(e) => a.update({ accent: { kind: 'custom', hex: e.target.value } })}
-              className="sr-only"
-            />
-          </label>
-        </div>
-        <span className="text-xs text-fg-subtle">{t('settings.accent.hint')}</span>
-      </div>
-
       <label className="flex items-start justify-between gap-4">
         <span className="flex flex-col gap-1">
           <span className="text-sm text-fg-muted">{t('settings.pageColors')}</span>
@@ -308,6 +196,21 @@ export function AppearanceSection() {
           aria-label={t('settings.pageColors')}
           checked={a.pageColors}
           onChange={(e) => a.update({ pageColors: e.target.checked })}
+          className="mt-1 size-4 shrink-0 accent-accent"
+        />
+      </label>
+
+      <label className="flex items-start justify-between gap-4">
+        <span className="flex flex-col gap-1">
+          <span className="text-sm text-fg-muted">{t('settings.reduceEffects')}</span>
+          <span className="text-xs text-fg-subtle">{t('settings.reduceEffects.hint')}</span>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          aria-label={t('settings.reduceEffects')}
+          checked={a.reduceEffects}
+          onChange={(e) => a.update({ reduceEffects: e.target.checked })}
           className="mt-1 size-4 shrink-0 accent-accent"
         />
       </label>
@@ -354,5 +257,3 @@ export function AppearanceSection() {
     </section>
   );
 }
-
-export { oklchToRgb };

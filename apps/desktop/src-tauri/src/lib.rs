@@ -4,6 +4,7 @@
 //! surface. All playback happens inside the official music.youtube.com web player, which
 //! runs in its own webview window (see [`player`]).
 
+mod accent;
 mod cloud;
 mod control;
 #[cfg(desktop)]
@@ -95,6 +96,7 @@ pub fn run() {
             native::open_mini_player,
             native::open_lyrics_overlay,
             native::set_native_labels,
+            accent::system_accent,
             local::local_scan,
             local::local_read_file,
             local::local_artwork,

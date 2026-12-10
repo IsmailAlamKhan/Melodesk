@@ -13,7 +13,7 @@ import {
   ACCENT_PRESETS,
   type Rgb,
 } from './color';
-import { roleColors, type ContrastLevel, type ThemeName } from './material';
+import { roleColors, type ContrastLevel, type SchemeVariant, type ThemeName } from './material';
 
 const css = readFileSync(
   fileURLToPath(new URL('../../../../packages/ui/src/styles/tokens.css', import.meta.url)),
@@ -100,18 +100,20 @@ const SEEDS = [
   '#fafafa',
 ];
 
+const VARIANTS: SchemeVariant[] = ['expressive', 'content', 'tonalSpot', 'vibrant'];
+
 describe.each(['dark', 'light', 'amoled'] as const)('Material scheme (%s)', (theme: ThemeName) => {
   for (const level of ['standard', 'medium', 'high'] as ContrastLevel[])
     it(`every text pairing meets WCAG AA for ${String(SEEDS.length)} seeds at ${level} contrast`, () => {
-      for (const seed of SEEDS) {
-        const roles = roleColors(seed, theme, level) as Record<string, string>;
+      for (const [seed, variant] of SEEDS.flatMap((x) => VARIANTS.map((v) => [x, v] as const))) {
+        const roles = roleColors(seed, theme, level, variant) as Record<string, string>;
         for (const [fg, bg] of PAIRS) {
           const a = parseHex(roles[fg] ?? '');
           const b = parseHex(roles[bg] ?? '');
           if (!a || !b) throw new Error(`missing role ${fg} or ${bg}`);
           expect(
             contrast(a, b),
-            `${seed} ${theme}/${level}: ${fg} on ${bg}`,
+            `${seed} ${variant} ${theme}/${level}: ${fg} on ${bg}`,
           ).toBeGreaterThanOrEqual(4.5);
         }
       }

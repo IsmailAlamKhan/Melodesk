@@ -27,6 +27,8 @@ async function openAppearance(page: Page): Promise<void> {
   await emit(page, { type: 'ready', bridgeVersion: '0.1.0', protocolVersion: 1, loggedIn: true });
   await openSettings(page, 'Appearance');
   await expect(page.getByRole('heading', { name: 'Appearance' })).toBeVisible();
+  // The preset colours are offered once "Pick" is the colour source.
+  await page.getByRole('radio', { name: 'Pick' }).click();
 }
 
 test('changing the accent fades the colours instead of switching instantly', async ({ page }) => {

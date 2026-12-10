@@ -35,6 +35,7 @@ import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Channel
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
+import java.util.Locale
 
 @InvokeArg
 internal class InitPlayerArgs {
@@ -234,6 +235,17 @@ class YtmPlayerPlugin(private val activity: Activity) : Plugin(activity) {
       args.artworkUrl
     )
     invoke.resolve()
+  }
+
+  /** The colour Material You takes from the wallpaper (Android 12 and later), for theming. */
+  @Command
+  fun systemAccent(invoke: app.tauri.plugin.Invoke) {
+    val result = JSObject()
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      val color = activity.getColor(android.R.color.system_accent1_500)
+      result.put("color", String.format(Locale.ROOT, "#%06x", color and 0xFFFFFF))
+    }
+    invoke.resolve(result)
   }
 
   fun handleBackPressed(): Boolean {

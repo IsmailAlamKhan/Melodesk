@@ -107,6 +107,8 @@ export interface MockOptions {
   };
   /** A playlist file the picker offers (Import a playlist). */
   importFile?: { path: string; text: string };
+  /** The operating system's accent colour as `#rrggbb` (default: the system has none). */
+  systemAccent?: string;
 }
 
 /** A song as the scan reports it (see `ScannedTrack` in src-tauri/src/local.rs). */
@@ -220,6 +222,9 @@ export async function installTauri(page: Page, opts: MockOptions = {}): Promise<
   await page.addInitScript((modules) => {
     (window as unknown as Record<string, unknown>)['__nativeModules'] = modules;
   }, opts.nativeModules ?? null);
+  await page.addInitScript((accent) => {
+    (window as unknown as Record<string, unknown>)['__systemAccent'] = accent;
+  }, opts.systemAccent ?? null);
   await page.addInitScript(
     ([local, file, server, web, sync]) => {
       (window as unknown as Record<string, unknown>)['__localMock'] = local;
@@ -658,6 +663,8 @@ export async function installTauri(page: Page, opts: MockOptions = {}): Promise<
         }
         case 'native_modules':
           return w['__nativeModules'] ?? null;
+        case 'system_accent':
+          return w['__systemAccent'] ?? null;
         case 'plugin:http|fetch_cancel':
         case 'plugin:http|fetch_cancel_body':
         case 'plugin:app|version':

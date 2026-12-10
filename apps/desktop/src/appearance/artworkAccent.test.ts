@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractDominantColor } from './artworkAccent';
+import { extractColors, extractDominantColor } from './artworkAccent';
 
 function fillRgba(pixels: [number, number, number, number][]): Uint8ClampedArray {
   const buf = new Uint8ClampedArray(pixels.length * 4);
@@ -34,5 +34,23 @@ describe('extractDominantColor', () => {
     for (let i = 0; i < 40; i += 1) pixels.push([200, 200, 200, 255]);
 
     expect(extractDominantColor(fillRgba(pixels))).toBeNull();
+  });
+});
+
+describe('extractColors', () => {
+  it('offers the strongest colours of a cover, best first', () => {
+    const pixels: [number, number, number, number][] = [];
+    for (let i = 0; i < 50; i += 1) pixels.push([210, 30, 50, 255]);
+    for (let i = 0; i < 30; i += 1) pixels.push([30, 90, 210, 255]);
+    for (let i = 0; i < 20; i += 1) pixels.push([40, 170, 80, 255]);
+
+    const colors = extractColors(fillRgba(pixels));
+    expect(colors.length).toBeGreaterThan(1);
+    expect(colors.length).toBeLessThanOrEqual(4);
+    expect(colors[0]).toEqual(extractDominantColor(fillRgba(pixels)));
+  });
+
+  it('is empty for a picture without pixels', () => {
+    expect(extractColors(new Uint8ClampedArray())).toEqual([]);
   });
 });

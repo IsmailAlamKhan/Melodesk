@@ -5,4 +5,6 @@ export { Tooltip, TooltipProvider } from './components/Tooltip';
 export { Skeleton } from './components/Skeleton';
 export { Dialog, inputClass } from './components/Dialog';
 export type { DialogProps } from './components/Dialog';
+export { Segmented } from './components/Segmented';
+export type { SegmentedProps } from './components/Segmented';
 export { cn } from './cn';

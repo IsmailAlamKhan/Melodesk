@@ -35,6 +35,7 @@
     "allow-sync-write",
     "allow-sync-stamp",
     "allow-set-native-labels",
+    "allow-system-accent",
     "allow-native-modules",
     "allow-local-scan",
     "allow-local-read-file",

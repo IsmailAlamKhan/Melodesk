@@ -13,18 +13,29 @@ import {
   MaterialDynamicColors,
   SchemeContent,
   SchemeExpressive,
+  SchemeTonalSpot,
+  SchemeVibrant,
   argbFromHex,
   hexFromArgb,
 } from '@material/material-color-utilities';
-import { presetRgb, toHex, type AccentPresetId, type Rgb } from './color';
+import { presetRgb, toHex, type Rgb } from './color';
+import type { Accent } from './store';
 
 export type ThemeName = 'dark' | 'light' | 'amoled';
 export type ContrastLevel = 'standard' | 'medium' | 'high';
 /**
- * `expressive` is the app's own look (the hues are rotated away from the seed for a livelier
- * palette); `content` keeps the seed's own hue, which is what colouring a page from its artwork needs.
+ * Material's scheme styles. `expressive` is the app's own look (the hues are rotated away from the
+ * seed for a livelier palette); `content` keeps the seed's own hue, which is what colouring a page
+ * from its artwork needs; `tonalSpot` is Android's calm default and `vibrant` a stronger one.
  */
-export type SchemeVariant = 'expressive' | 'content';
+export type SchemeVariant = 'expressive' | 'content' | 'tonalSpot' | 'vibrant';
+
+const SCHEMES = {
+  expressive: SchemeExpressive,
+  content: SchemeContent,
+  tonalSpot: SchemeTonalSpot,
+  vibrant: SchemeVibrant,
+} as const;
 
 /** Material's contrast levels: 0 standard, 0.5 medium, 1 high. */
 export const CONTRAST_VALUE: Record<ContrastLevel, number> = { standard: 0, medium: 0.5, high: 1 };
@@ -71,6 +82,15 @@ const ROLES = {
 } as const;
 
 export type Role = keyof typeof ROLES;
+/** Colours the app derives from the scheme's palettes, beyond the Material roles. */
+export type ExtraRole = 'on-surface-subtle' | 'blob-1' | 'blob-2' | 'blob-3';
+
+/** Palette tones of the backdrop blobs: deep behind dark glass, pale behind light glass. */
+const BLOB_TONES: Record<ThemeName, readonly [number, number, number]> = {
+  dark: [42, 36, 32],
+  light: [84, 88, 90],
+  amoled: [26, 22, 20],
+};
 export type Vars = Record<string, string>;
 
 /** The role colours (`#rrggbb`) for a seed, theme and contrast level. */
@@ -79,13 +99,10 @@ export function roleColors(
   theme: ThemeName,
   contrast: ContrastLevel = 'standard',
   variant: SchemeVariant = 'expressive',
-): Record<Role, string> & { 'on-surface-subtle': string } {
+): Record<Role | ExtraRole, string> {
   const dark = theme !== 'light';
   const source = Hct.fromInt(argbFromHex(seed));
-  const scheme =
-    variant === 'content'
-      ? new SchemeContent(source, dark, CONTRAST_VALUE[contrast], '2025')
-      : new SchemeExpressive(source, dark, CONTRAST_VALUE[contrast], '2025');
+  const scheme = new SCHEMES[variant](source, dark, CONTRAST_VALUE[contrast], '2025');
   const out = {} as Record<Role, string>;
   for (const [name, color] of Object.entries(ROLES) as [Role, (typeof ROLES)[Role]][])
     out[name] = hexFromArgb(color.getArgb(scheme));
@@ -104,10 +121,30 @@ export function roleColors(
   }
   // A third text level between on-surface-variant and the borders (placeholders, captions).
   const subtleTone = dark ? (contrast === 'standard' ? 72 : 80) : contrast === 'standard' ? 38 : 30;
+  // The three soft blobs behind the glass (see AppBackdrop), one from each accent palette.
+  const [blob1, blob2, blob3] = BLOB_TONES[theme];
   return {
     ...out,
     'on-surface-subtle': hexFromArgb(scheme.neutralVariantPalette.tone(subtleTone)),
+    'blob-1': hexFromArgb(scheme.primaryPalette.tone(blob1)),
+    'blob-2': hexFromArgb(scheme.tertiaryPalette.tone(blob2)),
+    'blob-3': hexFromArgb(scheme.secondaryPalette.tone(blob3)),
   };
+}
+
+const PREVIEW_TONES = [10, 20, 30, 40, 50, 60, 70, 80, 90, 95] as const;
+
+/** The primary, secondary and tertiary tonal palettes of a scheme, dark to light (a preview). */
+export function palettePreview(
+  seed: string,
+  contrast: ContrastLevel = 'standard',
+  variant: SchemeVariant = 'expressive',
+): string[][] {
+  const source = Hct.fromInt(argbFromHex(seed));
+  const scheme = new SCHEMES[variant](source, true, CONTRAST_VALUE[contrast], '2025');
+  return [scheme.primaryPalette, scheme.secondaryPalette, scheme.tertiaryPalette].map((palette) =>
+    PREVIEW_TONES.map((tone) => hexFromArgb(palette.tone(tone))),
+  );
 }
 
 /**
@@ -138,14 +175,18 @@ export function colorVars(
   return vars;
 }
 
-/** The seed colour for the user's accent choice (`art` falls back to the default without art). */
+/**
+ * The seed colour for the user's accent choice. `art` and `system` fall back to the default seed
+ * when there is no artwork colour or the system does not report one.
+ */
 export function seedFor(
-  accent:
-    { kind: 'preset'; id: AccentPresetId } | { kind: 'custom'; hex: string } | { kind: 'art' },
+  accent: Accent,
   artRgb: Rgb | null,
+  systemHex: string | null = null,
 ): string {
   if (accent.kind === 'custom') return accent.hex;
   if (accent.kind === 'art') return artRgb ? toHex(artRgb) : DEFAULT_SEED;
+  if (accent.kind === 'system') return systemHex ?? DEFAULT_SEED;
   return toHex(presetRgb(accent.id));
 }
 
