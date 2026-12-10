@@ -27,14 +27,14 @@ following them; where a prompt and the code disagree, that is a bug in one of th
 | 03  | [feature framework](03-feature-framework.md)                 | How the app is assembled from removable features                             |
 | 04  | [playback sources](04-playback-sources.md)                   | Backends, routing, the player store, YouTube Music as a switchable feature   |
 | 05  | [YouTube Music pages and data](05-youtube-pages-and-data.md) | Adapter, home/search/library/detail, account, health                         |
-| 06  | [player UI](06-player-ui.md)                                 | Player bar, queue, Now Playing, lyrics, karaoke, mini player, stats, palette |
+| 06  | [player UI](06-player-ui.md)                                 | Rail, dock, queue, Now Playing, lyrics, karaoke, mini player, stats, palette |
 | 07  | [video and ads](07-video-and-ads.md)                         | Song/Video switching, the full-window picture, Skip ad                       |
 | 08  | [local music](08-local-music.md)                             | Library scan, the local player, lyrics from files, tag editor                |
 | 09  | [sound](09-sound.md)                                         | Equalizer, ReplayGain, crossfade, gapless, visuals                           |
 | 10  | [playlists and data](10-playlists-and-data.md)               | Import/export, smart playlists, backup/restore, control API                  |
 | 11  | [network sources](11-network-sources.md)                     | Subsonic/Navidrome, podcasts, internet radio                                 |
 | 12  | [plugins and integrations](12-plugins-and-integrations.md)   | Plugin SDK, lyrics sources, scrobbling, MusicBrainz, local AI                |
-| 13  | [small features](13-small-features.md)                       | What's new, floating lyrics, first run, shortcuts, artwork, resume           |
+| 13  | [small features](13-small-features.md)                       | What's new, floating lyrics, first run, artwork, resume, theming             |
 | 14  | [settings sync](14-settings-sync.md)                         | Folders, cloud drives, GitHub, the Melodesk server, encryption, merge        |
 | 15  | [sync server](15-sync-server.md)                             | The Vercel + Redis server and how it was deployed                            |
 | 16  | [release pipeline](16-release-pipeline.md)                   | CI, release-please, signed builds, updater, version history                  |

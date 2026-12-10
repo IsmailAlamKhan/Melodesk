@@ -84,13 +84,13 @@ export function ItemRow({ item, index, showIndex, showAlbum = true, onPlay, dens
           if (e.key === 'Enter') activate();
         }}
         className={cn(
-          'group grid cursor-pointer items-center gap-3 rounded-lg px-2 outline-none hover:bg-bg-overlay focus-visible:ring-2 focus-visible:ring-accent',
+          'group grid cursor-pointer items-center gap-3 rounded-2xl px-3 outline-none transition-colors duration-150 hover:bg-surface-container-high/75 focus-visible:ring-2 focus-visible:ring-accent',
           dense ? 'h-[calc(var(--row-h)-0.5rem)]' : 'h-(--row-h)',
           // Narrow windows drop the index/play column and the album column.
           showAlbum
             ? 'grid-cols-[auto_minmax(0,1fr)_auto_2.5rem] rail:grid-cols-[2rem_auto_minmax(0,3fr)_minmax(0,2fr)_auto_2.5rem]'
             : 'grid-cols-[auto_minmax(0,1fr)_auto_2.5rem] rail:grid-cols-[2rem_auto_minmax(0,1fr)_auto_2.5rem]',
-          isCurrent && 'bg-accent-soft text-accent',
+          isCurrent && 'bg-accent-soft text-accent ring-1 ring-accent/25',
         )}
       >
         <div
@@ -129,6 +129,12 @@ export function ItemRow({ item, index, showIndex, showAlbum = true, onPlay, dens
             thumbnails={item.thumbnails}
             size={dense ? 36 : 40}
             round={item.kind === 'artist'}
+            className={cn(
+              item.kind === 'song' || item.kind === 'episode' ? 'rounded-[30%]' : '',
+              item.kind !== 'song' && item.kind !== 'episode' && item.kind !== 'artist'
+                ? 'rounded-[10px]'
+                : '',
+            )}
           />
         </div>
         <div role="cell" className="min-w-0">

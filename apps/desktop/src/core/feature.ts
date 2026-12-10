@@ -21,16 +21,18 @@ import type { Track, ViewSort } from '../app/components/trackSort';
 
 /** Named places in the UI that features can add components to, with the props each one passes. */
 export interface SlotMap {
-  /** Cards at the top of the Home page, above the shelves (continue listening, tips…). */
+  /** Cards at the top of the Home page, above the shelves (tips, new releases…). */
   'home.top': object;
+  /** Tiles in the side column of Home's bento (continue listening). */
+  'home.bento': object;
   /** Buttons on the right of the top bar, after the panel toggles. */
   'topBar.end': object;
   /** The search field in the middle of the top bar. */
   'topBar.center': object;
   /** Extra controls at the right end of the player bar. */
   'playerBar.end': object;
-  /** Extra sections in the sidebar, below the main navigation. */
-  'sidebar.sections': object;
+  /** Extra sections in the sidebar, below the main navigation. `compact` is the narrow rail. */
+  'sidebar.sections': { compact: boolean };
   /** Buttons on the right of the full-screen Now Playing header. */
   'nowPlaying.header': object;
   /** Tabs beside the artwork in full-screen Now Playing (queue, lyrics…); each item needs a label. */
@@ -144,6 +146,8 @@ export interface Feature {
   dependsOn?: string[];
   /** Native modules it needs (for example `discord`); inactive if the build lacks them. */
   requires?: string[];
+  /** Hidden and inactive on mobile platforms (Android/iOS). */
+  desktopOnly?: boolean;
   contributes?: Contributions;
   /**
    * Runs when the feature becomes active (in the main window unless `scope` is `all`). Return a

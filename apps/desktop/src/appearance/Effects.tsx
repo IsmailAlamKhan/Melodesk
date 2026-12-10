@@ -3,9 +3,18 @@ import { DirectionProvider } from '@radix-ui/react-direction';
 import { MotionConfig } from 'framer-motion';
 import { useEffect, useState, type ReactNode } from 'react';
 import { usePlayerStore } from '../player/store';
-import { applyToDocument, cacheVars, resolveDirection, resolveTheme, schemeVars } from './apply';
+import {
+  applyToDocument,
+  cacheVars,
+  pickArtColor,
+  resolveDirection,
+  resolveTheme,
+  resolveVariant,
+  schemeVars,
+} from './apply';
 import { DEFAULT_SEED, seedFor } from './material';
-import { useArtworkColor } from './artworkAccent';
+import { useArtworkColors } from './artworkAccent';
+import { useSystemAccentColor } from './systemAccent';
 import { MIRROR_KEY, useAppearance } from './store';
 import { invoke } from '@tauri-apps/api/core';
 import { t, useResolvedLocale } from '../i18n';
@@ -15,7 +24,9 @@ export function AppearanceEffects({ children }: { children: ReactNode }) {
   const prefs = useAppearance();
   const locale = useResolvedLocale();
   const artwork = usePlayerStore((s) => s.track?.artworkUrl ?? null);
-  const artRgb = useArtworkColor(prefs.accent.kind === 'art' ? artwork : null);
+  const artColors = useArtworkColors(prefs.accent.kind === 'art' ? artwork : null);
+  const artRgb = pickArtColor(prefs.accent, artColors);
+  const systemHex = useSystemAccentColor(prefs.accent.kind === 'system');
   const [light, setLight] = useState(
     () => window.matchMedia('(prefers-color-scheme: light)').matches,
   );
@@ -34,6 +45,16 @@ export function AppearanceEffects({ children }: { children: ReactNode }) {
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  // Lets the styles stop moving things while nobody can see them.
+  useEffect(() => {
+    const mark = (): void => {
+      document.documentElement.toggleAttribute('data-window-hidden', document.hidden);
+    };
+    mark();
+    document.addEventListener('visibilitychange', mark);
+    return () => document.removeEventListener('visibilitychange', mark);
   }, []);
 
   // The tray and the macOS Playback menu are native, so they get their text from here.
@@ -56,20 +77,23 @@ export function AppearanceEffects({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const theme = resolveTheme(prefs.theme, light);
-    const vars = schemeVars(prefs, theme, artRgb);
+    const vars = schemeVars(prefs, theme, artRgb, systemHex);
     applyToDocument({
       theme,
       density: prefs.density,
       dir: resolveDirection(prefs.direction, locale),
       lang: locale,
+      reduceEffects: prefs.reduceEffects,
       vars,
     });
     cacheVars(
       theme,
       vars,
-      seedFor(prefs.accent, artRgb) === DEFAULT_SEED && prefs.contrast === 'standard',
+      seedFor(prefs.accent, artRgb, systemHex) === DEFAULT_SEED &&
+        prefs.contrast === 'standard' &&
+        resolveVariant(prefs, artRgb) === 'expressive',
     );
-  }, [prefs, light, locale, artRgb]);
+  }, [prefs, light, locale, artRgb, systemHex]);
 
   // Respect the OS "reduce motion" setting for every Framer Motion animation.
   return (

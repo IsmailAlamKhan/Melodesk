@@ -4,18 +4,22 @@
 //! surface. All playback happens inside the official music.youtube.com web player, which
 //! runs in its own webview window (see [`player`]).
 
+mod accent;
 mod cloud;
 mod control;
+#[cfg(desktop)]
 mod deeplink;
-#[cfg(feature = "discord")]
+#[cfg(all(desktop, feature = "discord"))]
 mod discord;
-#[cfg(not(feature = "discord"))]
+#[cfg(not(all(desktop, feature = "discord")))]
 #[path = "discord_off.rs"]
 mod discord;
 mod github;
 mod local;
 #[cfg(target_os = "linux")]
 mod media;
+#[cfg(target_os = "android")]
+mod mobile_player;
 mod native;
 mod net;
 mod player;
@@ -30,28 +34,42 @@ mod vault;
 #[tauri::command]
 fn native_modules() -> Vec<&'static str> {
     let mut modules = Vec::new();
-    if cfg!(feature = "discord") {
+    if cfg!(all(desktop, feature = "discord")) {
         modules.push("discord");
     }
-    if cfg!(feature = "shortcuts") {
+    if cfg!(all(desktop, feature = "shortcuts")) {
         modules.push("shortcuts");
     }
     if cfg!(target_os = "linux") {
         modules.push("media-session");
+    }
+    if cfg!(target_os = "android") {
+        modules.push("android");
     }
     modules
 }
 
 use tauri::Manager;
 
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default();
-    #[cfg(feature = "shortcuts")]
+    #[cfg(all(desktop, feature = "shortcuts"))]
     let builder = builder.plugin(tauri_plugin_global_shortcut::Builder::new().build());
-    builder
+    #[cfg(desktop)]
+    let builder = builder
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
             deeplink::handle_argv(app, &argv);
         }))
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            None,
+        ))
+        .plugin(tauri_plugin_deep_link::init())
+        .plugin(tauri_plugin_updater::Builder::new().build());
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(mobile_player::init());
+    builder
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
@@ -60,12 +78,6 @@ pub fn run() {
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
-        .plugin(tauri_plugin_autostart::init(
-            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
-            None,
-        ))
-        .plugin(tauri_plugin_deep_link::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_sql::Builder::default()
                 .add_migrations("sqlite:melodesk.db", migrations())
@@ -84,6 +96,7 @@ pub fn run() {
             native::open_mini_player,
             native::open_lyrics_overlay,
             native::set_native_labels,
+            accent::system_accent,
             local::local_scan,
             local::local_read_file,
             local::local_artwork,
@@ -130,23 +143,31 @@ pub fn run() {
                 settings.clone(),
             )));
             discord::setup(&handle);
+            #[cfg(desktop)]
             if settings::youtube_enabled(&handle) {
                 player::create_player_window(&handle)?;
             }
+            #[cfg(target_os = "android")]
+            mobile_player::setup(&handle, settings::youtube_enabled(&handle));
             native::setup(&handle)?;
             #[cfg(target_os = "linux")]
             media::setup(&handle);
-            deeplink::setup(&handle)?;
-            if let Err(e) = shortcuts::apply(&handle, &settings.shortcuts) {
-                eprintln!("[shortcuts] {e}");
+            #[cfg(desktop)]
+            {
+                deeplink::setup(&handle)?;
+                if let Err(e) = shortcuts::apply(&handle, &settings.shortcuts) {
+                    eprintln!("[shortcuts] {e}");
+                }
+                if let Some(main) = app.get_webview_window(player::MAIN_LABEL) {
+                    main.set_focus().ok();
+                }
+                let show_handle = handle.clone();
+                tauri::Listener::listen_any(&handle, "app:show-main", move |_| {
+                    native::show_main(&show_handle);
+                });
             }
-            if let Some(main) = app.get_webview_window(player::MAIN_LABEL) {
-                main.set_focus().ok();
-            }
-            let show_handle = handle.clone();
-            tauri::Listener::listen_any(&handle, "app:show-main", move |_| {
-                native::show_main(&show_handle);
-            });
+            #[cfg(not(desktop))]
+            let _ = settings;
             Ok(())
         })
         .build(tauri::generate_context!())

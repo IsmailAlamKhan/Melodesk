@@ -29,7 +29,10 @@ export function LyricsProgress({
     <div
       role="status"
       aria-live="polite"
-      className={cn('flex flex-col gap-3 text-sm text-fg-muted', className)}
+      className={cn(
+        'flex flex-col gap-3 rounded-2xl border border-fg/[0.08] bg-fg/[0.03] p-5 text-sm text-fg-muted backdrop-blur-md',
+        className,
+      )}
     >
       <div className="font-medium text-fg">{t('lyrics.searching')}</div>
       <ul className="flex flex-col gap-2">

@@ -14,14 +14,24 @@ describe('theme codes', () => {
       expect(code.startsWith('melodesk-theme:1:')).toBe(true);
       expect(decodeTheme(code)).toEqual(presetPrefs(p));
     }
-    const art = { theme: 'system', accent: { kind: 'art' }, contrast: 'high' } as const;
+    const art = {
+      theme: 'system',
+      accent: { kind: 'art' },
+      contrast: 'high',
+      variant: 'auto',
+    } as const;
     expect(decodeTheme(encodeTheme(art))).toEqual(art);
     const preset = {
       theme: 'light',
       accent: { kind: 'preset', id: 'coral' },
       contrast: 'medium',
+      variant: 'vibrant',
     } as const;
     expect(decodeTheme(encodeTheme(preset))).toEqual(preset);
+    for (const accent of [{ kind: 'system' }, { kind: 'art', pick: 2 }] as const) {
+      const look = { theme: 'dark', accent, contrast: 'standard', variant: 'tonalSpot' } as const;
+      expect(decodeTheme(encodeTheme(look))).toEqual(look);
+    }
   });
 
   it('ignore spaces around a pasted code', () => {

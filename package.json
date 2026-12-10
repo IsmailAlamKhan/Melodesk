@@ -11,7 +11,9 @@
   },
   "scripts": {
     "dev": "pnpm --filter @melodesk/desktop tauri dev",
+    "dev:android": "pnpm --filter @melodesk/desktop tauri android dev",
     "build": "pnpm --filter @melodesk/desktop tauri build",
+    "build:android": "pnpm --filter @melodesk/desktop tauri android build",
     "build:bridge": "pnpm --filter @melodesk/bridge build",
     "typecheck": "pnpm -r --parallel typecheck",
     "test": "pnpm -r --parallel test",

@@ -1,104 +1,80 @@
-import { IconButton, Slider, Tooltip, cn } from '@melodesk/ui';
+import { IconButton, cn, shapeFor, shapeStyle } from '@melodesk/ui';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  ChevronDown,
-  Heart,
-  Pause,
-  Play,
-  Repeat,
-  Repeat1,
-  Shuffle,
-  SkipBack,
-  SkipForward,
-  Volume2,
-  VolumeX,
-} from 'lucide-react';
-import { createElement, useEffect, useRef, useState } from 'react';
-import { toHex } from '../../appearance/color';
-import { useArtworkColor } from '../../appearance/artworkAccent';
+import { ChevronDown, ListMusic } from 'lucide-react';
+import { createElement, useEffect, useRef } from 'react';
+import { useLocation } from 'react-router';
 import { useT } from '../../i18n/index';
 import { sendCommand } from '../../player/ipc';
 import { usePlayerStore } from '../../player/store';
-import { useVolume } from '../../player/useVolume';
 import { ArtistLinks } from '../../app/components/ArtistLinks';
-import { BeatRing } from '../../app/components/BeatRing';
 import { Marquee } from '../../app/components/Marquee';
-import { setLikeStatus } from '../../player/like';
-import { isLocalId } from '../../player/sourceIds';
+import {
+  AdNotice,
+  LikeButton,
+  NextButton,
+  PlayToggle,
+  PreviousButton,
+  RepeatButton,
+  SeekBar,
+  ShuffleButton,
+  TimeLabel,
+  VideoButton,
+  useAdPlaying,
+} from '../../app/shell/transport';
+import { useUiStore } from '../../app/uiStore';
+import { useIsPhone } from '../../app/useMediaQuery';
 import { useNowPlaying } from './store';
 import { FeatureBoundary, Img, Slot, useLevelVars, useSlot } from '../../core';
 
-function fmt(seconds: number): string {
-  const s = Math.max(0, Math.floor(seconds));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = String(s % 60).padStart(2, '0');
-  return h > 0 ? `${String(h)}:${String(m).padStart(2, '0')}:${sec}` : `${String(m)}:${sec}`;
-}
-
-function usePosition(): number {
-  const state = usePlayerStore((s) => s.state);
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!state?.playing) return;
-    const id = window.setInterval(() => setNow(Date.now()), 100);
-    return () => window.clearInterval(id);
-  }, [state?.playing]);
-  if (!state) return 0;
-  return state.playing
-    ? Math.min(
-        state.duration || Infinity,
-        state.position + Math.max(0, now - state.sampledAt) / 1000,
-      )
-    : state.position;
-}
-
-const TAB_KEY = 'melodesk.nowPlayingTab';
-
-function readTab(): string | null {
-  try {
-    return localStorage.getItem(TAB_KEY);
-  } catch {
-    return null;
-  }
-}
-
-/** Pill-shaped tabs with a highlight that slides to the chosen one. */
+/** The tabs, as connected pills with a highlight that slides to the chosen one. */
 function Tabs({
   tabs,
   active,
   onChange,
   name,
+  fadeEdge = false,
 }: {
   tabs: { id: string; label: string }[];
   active: string;
   onChange: (id: string) => void;
   name: string;
+  fadeEdge?: boolean;
 }) {
+  const activeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    activeRef.current?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }, [active]);
+
   return (
-    <div role="tablist" className="flex gap-1 rounded-full bg-bg-overlay/60 p-1 backdrop-blur-md">
-      {tabs.map((tab) => (
-        <button
-          key={tab.id}
-          type="button"
-          role="tab"
-          aria-selected={active === tab.id}
-          onClick={() => onChange(tab.id)}
-          className={cn(
-            'relative h-9 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent',
-            active === tab.id ? 'text-accent-fg' : 'text-fg-muted hover:text-fg',
-          )}
-        >
-          {active === tab.id && (
-            <motion.span
-              layoutId={`np-tab-${name}`}
-              className="absolute inset-0 rounded-full bg-accent"
-              transition={{ type: 'spring', stiffness: 500, damping: 40 }}
-            />
-          )}
-          <span className="relative">{tab.label}</span>
-        </button>
-      ))}
+    <div className={cn('no-scrollbar w-full overflow-x-auto', fadeEdge && 'edge-fade-x')}>
+      <div role="tablist" className="glass mx-auto flex w-fit items-center gap-1 rounded-full p-1">
+        {tabs.map((tab) => {
+          const isActive = active === tab.id;
+          return (
+            <button
+              key={tab.id}
+              ref={isActive ? activeRef : undefined}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => onChange(tab.id)}
+              className={cn(
+                'relative flex h-8 shrink-0 items-center justify-center rounded-full px-3 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-accent sm:h-9 sm:px-4 sm:text-sm',
+                isActive ? 'text-accent-fg' : 'text-fg-muted hover:text-fg',
+              )}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId={`np-tab-${name}`}
+                  className="absolute inset-0 rounded-full bg-accent"
+                  transition={{ type: 'spring', stiffness: 500, damping: 34 }}
+                />
+              )}
+              <span className="relative">{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -131,44 +107,138 @@ function AmbientGlow({ src }: { src: string }) {
   );
 }
 
+/** The cover in the song's shape, turning slowly while it plays. */
+function Cover() {
+  const art = usePlayerStore((s) => s.track?.artworkUrl ?? null);
+  const videoId = usePlayerStore((s) => s.track?.videoId ?? '');
+  const playing = usePlayerStore((s) => s.state?.playing ?? false);
+  const shape = shapeFor(videoId);
+  return (
+    // The artwork takes all the height the text leaves and stays square.
+    <div className="flex min-h-32 flex-1 items-center justify-center [container-type:size]">
+      <motion.div
+        key={videoId || 'none'}
+        initial={{ opacity: 0, scale: 0.8, rotate: -12 }}
+        animate={{ opacity: 1, scale: playing ? 1 : 0.92, rotate: 0 }}
+        transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+        className="relative aspect-square w-[min(92cqw,92cqh)] max-w-[460px]"
+      >
+        {art && <AmbientGlow src={art} />}
+        <div
+          // The arch has corners the turning picture would not reach, so it stays still.
+          className={cn('relative size-full bg-bg-overlay', shape !== 'arch' && 'np-spin')}
+          data-playing={playing || undefined}
+          style={shapeStyle(shape)}
+        >
+          {art && <Img src={art} alt="" className="size-full object-cover" />}
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+/** Title, artists and the like button. */
+function Heading({ phone }: { phone: boolean }) {
+  const t = useT();
+  const title = usePlayerStore((s) => s.track?.title ?? null);
+  const artist = usePlayerStore((s) => s.track?.artist ?? '');
+  const close = useNowPlaying((s) => s.setOpen);
+  return (
+    <div className="flex w-full shrink-0 items-center gap-2">
+      <div className="min-w-0 flex-1">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight md:text-[32px]">
+          <Marquee label={title ?? t('player.nothingPlaying')}>
+            {title ?? t('player.nothingPlaying')}
+          </Marquee>
+        </h1>
+        <ArtistLinks
+          byline={artist}
+          className="block truncate text-base text-fg-muted md:text-lg"
+          onNavigate={() => close(false)}
+        />
+      </div>
+      <LikeButton className="glass size-11" />
+      {phone && <VideoButton className="glass size-11" />}
+    </div>
+  );
+}
+
+/** On a phone the dock is not there, so the transport sits in a card at the bottom. */
+function PhoneControls({ onQueue, queueShown }: { onQueue?: () => void; queueShown: boolean }) {
+  const t = useT();
+  const ad = useAdPlaying();
+  return (
+    <div className="glass shrink-0 rounded-[32px] px-4 pt-2 pb-3">
+      <div dir="ltr">
+        {ad ? <AdNotice className="h-12" /> : <SeekBar className="h-8" />}
+        <div className="-mt-1 flex justify-between">
+          <TimeLabel kind="elapsed" />
+          <TimeLabel kind="total" className="text-right" />
+        </div>
+      </div>
+      <div dir="ltr" className="mt-1 flex items-center justify-between">
+        <ShuffleButton />
+        <PreviousButton size="lg" />
+        <PlayToggle size="xl" />
+        <NextButton size="lg" />
+        <RepeatButton />
+        {onQueue && (
+          <IconButton
+            label={t('nav.queue')}
+            size="sm"
+            aria-pressed={queueShown}
+            className={cn(queueShown && 'bg-accent! text-accent-fg!')}
+            onClick={onQueue}
+          >
+            <ListMusic />
+          </IconButton>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /**
- * Full-screen Now Playing. Left: the artwork (it settles back a little when paused), title, artist,
- * seek bar and controls. Right: a glass panel with tabs for whatever features offer there (the
- * queue, the lyrics). On a narrow window the player and those tabs take turns. The backdrop is the
- * blurred artwork with a glow in its colour. Escape or the chevron closes it.
+ * Now Playing, over the page (on a phone, the whole window). On a desktop the cover and title are on
+ * the left, the tabs features offer there (lyrics, queue…) on the right with no card around them,
+ * and the dock below carries the controls. On a phone the cover and the tabs take turns above a card
+ * of controls. Escape, the chevron or going anywhere else closes it.
  */
 export function NowPlayingView() {
   const t = useT();
   const open = useNowPlaying((s) => s.open);
   const close = useNowPlaying((s) => s.setOpen);
   const track = usePlayerStore((s) => s.track);
-  const state = usePlayerStore((s) => s.state);
-  const queue = usePlayerStore((s) => s.queue);
-  const flags = usePlayerStore((s) => s.flags);
-  const position = usePosition();
-  const [scrub, setScrub] = useState<number | null>(null);
-  const artRgb = useArtworkColor(track?.artworkUrl ?? null);
-  const accent = artRgb ? toHex(artRgb) : null;
+  const queueTitle = usePlayerStore((s) => s.queue?.title ?? null);
   const tabs = useSlot('nowPlaying.side');
-  // `side` is the tab shown in the panel; `view` only matters on a narrow window, where the player
-  // and the panel are separate screens.
-  const [side, setSide] = useState<string | null>(readTab);
-  const [view, setView] = useState<'player' | 'side'>('player');
-  const activeSide = tabs.find((x) => x.id === side) ?? tabs[0];
-  const choose = (id: string): void => {
-    setSide(id);
-    setView('side');
-    try {
-      localStorage.setItem(TAB_KEY, id);
-    } catch {
-      /* the choice just is not remembered */
-    }
-  };
+  const phone = useIsPhone();
+  const npTab = useUiStore((s) => s.npTab);
+  const npView = useUiStore((s) => s.npView);
+  const choose = useUiStore((s) => s.chooseNpTab);
+  const showPlayer = useUiStore((s) => s.showNpPlayer);
+  const activeSide = tabs.find((x) => x.id === npTab) ?? tabs[0];
+  const showSide = activeSide !== undefined && (!phone || npView === 'side');
+
+  // The shell makes room (and the dock grows) while this is up.
+  useEffect(() => {
+    useUiStore.setState({ nowPlaying: open });
+    return () => useUiStore.setState({ nowPlaying: false });
+  }, [open]);
+
+  // Going to another page (a rail or dock link) puts it away, or the page would change unseen.
+  const location = useLocation();
+  const seen = useRef(location.key);
+  useEffect(() => {
+    if (seen.current === location.key) return;
+    seen.current = location.key;
+    close(false);
+  }, [location.key, close]);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') close(false);
+      // A menu or dialog on top takes its own Escape first.
+      if (e.key === 'Escape' && !e.defaultPrevented) close(false);
       if (e.key === ' ' && !(e.target instanceof HTMLInputElement)) {
         e.preventDefault();
         void sendCommand({ type: 'toggle' });
@@ -180,232 +250,101 @@ export function NowPlayingView() {
     return () => document.removeEventListener('keydown', onKey);
   }, [open, close]);
 
-  const playing = state?.playing ?? false;
-  const duration = state?.duration ?? 0;
-  const volume = state?.volume ?? 1;
-  const muted = state?.muted ?? false;
-  const volumeProps = useVolume();
-  const liked = flags?.likeStatus === 'LIKE';
   const tabItems = tabs.map((x) => ({ id: x.id, label: x.label ? t(x.label) : x.id }));
-  const showPlayer = view === 'player' || !activeSide;
+  const hasQueue = tabs.some((x) => x.id === 'queue');
   return (
     <AnimatePresence>
       {open && (
         <motion.section
           aria-label={t('nowPlaying.region')}
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 24 }}
-          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-30 overflow-clip bg-bg text-fg"
-          style={{ ['--np-accent' as string]: accent ?? 'var(--color-accent)' }}
+          exit={{ opacity: 0, y: 40 }}
+          transition={{ type: 'spring', stiffness: 380, damping: 36 }}
+          className="fixed inset-y-0 start-(--shell-start) end-0 z-30 overflow-clip"
         >
-          {track?.artworkUrl && (
-            <Img
-              src={track.artworkUrl}
-              alt=""
-              aria-hidden
-              className="pointer-events-none absolute inset-0 size-full scale-125 object-cover opacity-50 blur-3xl"
-            />
-          )}
-          <BackdropPulse />
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,color-mix(in_oklch,var(--np-accent)_40%,transparent),transparent_60%),radial-gradient(ellipse_at_bottom_right,color-mix(in_oklch,var(--np-accent)_25%,transparent),transparent_55%),linear-gradient(to_bottom,transparent,var(--color-bg)_130%)]" />
-          <div
-            data-tauri-drag-region
-            className="absolute inset-x-0 top-0 z-10 flex h-14 items-center justify-end gap-1 px-3 pt-2"
-          >
-            <Slot name="nowPlaying.header" />
-            <IconButton label={t('nowPlaying.close')} onClick={() => close(false)}>
-              <ChevronDown />
-            </IconButton>
-          </div>
-          <div className="relative mx-auto flex h-full max-w-[96rem] flex-col gap-4 px-5 pt-16 pb-6 md:px-10 md:pb-10 md:grid md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] md:gap-8 md:pt-20 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] lg:gap-14">
-            {tabs.length > 0 && (
-              <div className="flex justify-center md:hidden">
-                <Tabs
-                  name="narrow"
-                  tabs={[{ id: 'player', label: t('nowPlaying.region') }, ...tabItems]}
-                  active={view === 'player' ? 'player' : (activeSide?.id ?? 'player')}
-                  onChange={(id) => (id === 'player' ? setView('player') : choose(id))}
-                />
-              </div>
+          <div className="relative size-full overflow-clip bg-bg text-fg">
+            {track?.artworkUrl && (
+              <Img
+                src={track.artworkUrl}
+                alt=""
+                aria-hidden
+                className="np-blur pointer-events-none absolute inset-0 size-full scale-125 object-cover opacity-40 blur-3xl saturate-[1.7]"
+              />
             )}
+            <BackdropPulse />
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,color-mix(in_oklch,var(--color-accent)_32%,transparent),transparent_60%),linear-gradient(to_bottom,color-mix(in_oklch,var(--color-bg)_36%,transparent),color-mix(in_oklch,var(--color-bg)_80%,transparent)_65%,var(--color-bg))]" />
             <div
-              className={cn(
-                'min-h-0 flex-1 flex-col gap-5 md:flex',
-                showPlayer ? 'flex' : 'hidden',
-              )}
+              data-tauri-drag-region
+              className="topbar-inset absolute inset-x-0 top-0 z-10 grid h-16 grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-2 px-3 pt-2.5 md:px-5"
             >
-              {queue?.title && (
-                <div className="w-full shrink-0 text-center text-xs font-medium tracking-widest text-fg-subtle uppercase md:text-start">
-                  {t('nowPlaying.playingFrom')}
-                  <span className="mt-0.5 block truncate text-sm tracking-normal text-fg normal-case">
-                    {queue.title}
-                  </span>
-                </div>
-              )}
-              {/* The artwork takes all the height the controls leave and stays square. */}
-              <div className="flex min-h-32 flex-1 items-center justify-center [container-type:size]">
-                <motion.div
-                  key={track?.videoId ?? 'none'}
-                  initial={{ opacity: 0, scale: 0.94 }}
-                  animate={{ opacity: 1, scale: playing ? 1 : 0.9 }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative aspect-square w-[min(100cqw,100cqh)]"
-                >
-                  {/* Ambient light: a blurred copy of the cover behind it, not a box shadow, so it
-                      has no hard edge and nothing clips it. */}
-                  {track?.artworkUrl && <AmbientGlow src={track.artworkUrl} />}
-                  <div className="relative size-full overflow-hidden rounded-3xl bg-bg-overlay shadow-xl ring-1 ring-white/10">
-                    {track?.artworkUrl && (
-                      <Img src={track.artworkUrl} alt="" className="size-full object-cover" />
-                    )}
+              <IconButton
+                label={t('nowPlaying.close')}
+                onClick={() => close(false)}
+                className="glass"
+              >
+                <ChevronDown />
+              </IconButton>
+              <div className="flex min-w-0 justify-center">
+                {queueTitle && (
+                  <div className="glass inline-flex max-w-full flex-col items-center rounded-full px-4 py-1 text-center">
+                    <span className="text-[10px] font-semibold tracking-widest text-fg-muted uppercase">
+                      {t('nowPlaying.playingFrom')}
+                    </span>
+                    <span className="max-w-full truncate text-xs font-semibold text-fg sm:text-sm">
+                      {queueTitle}
+                    </span>
                   </div>
-                </motion.div>
+                )}
               </div>
-              <div className="w-full shrink-0">
-                <div className="flex items-start gap-3">
-                  <div className="min-w-0 flex-1">
-                    <h1 className="font-display text-3xl font-bold tracking-tight">
-                      <Marquee label={track?.title ?? t('player.nothingPlaying')}>
-                        {track?.title ?? t('player.nothingPlaying')}
-                      </Marquee>
-                    </h1>
-                    <ArtistLinks
-                      byline={track?.artist ?? ''}
-                      className="block truncate text-lg text-fg-muted"
-                      onNavigate={() => close(false)}
-                    />
-                  </div>
-                  {track?.videoId && !isLocalId(track.videoId) && (
-                    <IconButton
-                      label={liked ? t('player.removeLike') : t('player.like')}
-                      aria-pressed={liked}
-                      onClick={() => void setLikeStatus(liked ? 'INDIFFERENT' : 'LIKE')}
-                    >
-                      <Heart className={cn(liked && 'fill-current text-[var(--np-accent)]')} />
-                    </IconButton>
-                  )}
-                </div>
-                <div
-                  dir="ltr"
-                  className="mt-5 flex items-center gap-3 text-xs tabular-nums text-fg-subtle"
-                >
-                  <span className="w-12 text-right">{fmt(scrub ?? position)}</span>
-                  <Slider
-                    label={t('player.seek')}
-                    valueLabel={fmt}
-                    value={scrub ?? position}
-                    max={duration}
-                    step={0.5}
-                    disabled={!duration}
-                    onChange={setScrub}
-                    onCommit={(v) => {
-                      setScrub(null);
-                      void sendCommand({ type: 'seek', seconds: v });
-                    }}
-                  />
-                  <span className="w-12">{fmt(duration)}</span>
-                </div>
-                <div dir="ltr" className="mt-3 flex items-center justify-center gap-3">
-                  <IconButton
-                    label={t('player.shuffle')}
-                    aria-pressed={queue?.shuffle ?? false}
-                    className={cn(queue?.shuffle && 'text-[var(--np-accent)]')}
-                    onClick={() =>
-                      void sendCommand({ type: 'setShuffle', enabled: !(queue?.shuffle ?? false) })
-                    }
-                  >
-                    <Shuffle />
-                  </IconButton>
-                  <IconButton
-                    label={t('player.previous')}
-                    size="lg"
-                    onClick={() => void sendCommand({ type: 'previous' })}
-                  >
-                    <SkipBack />
-                  </IconButton>
-                  <span className="relative">
-                    <BeatRing />
-                    <Tooltip label={playing ? t('player.pause') : t('player.play')}>
-                      <button
-                        type="button"
-                        aria-label={playing ? t('player.pause') : t('player.play')}
-                        onClick={() => void sendCommand({ type: 'toggle' })}
-                        className="flex size-16 items-center justify-center rounded-full bg-accent text-accent-fg shadow-[0_10px_30px_-8px_var(--np-accent)] transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-accent"
-                      >
-                        {playing ? (
-                          <Pause className="size-7" />
-                        ) : (
-                          <Play className="size-7 translate-x-0.5" />
-                        )}
-                      </button>
-                    </Tooltip>
-                  </span>
-                  <IconButton
-                    label={t('player.next')}
-                    size="lg"
-                    onClick={() => void sendCommand({ type: 'next' })}
-                  >
-                    <SkipForward />
-                  </IconButton>
-                  <IconButton
-                    label={t('player.repeat')}
-                    aria-pressed={(queue?.repeat ?? 'off') !== 'off'}
-                    className={cn(
-                      queue?.repeat && queue.repeat !== 'off' && 'text-[var(--np-accent)]',
-                    )}
-                    onClick={() =>
-                      void sendCommand({
-                        type: 'setRepeat',
-                        mode:
-                          !queue || queue.repeat === 'off'
-                            ? 'all'
-                            : queue.repeat === 'all'
-                              ? 'one'
-                              : 'off',
-                      })
-                    }
-                  >
-                    {queue?.repeat === 'one' ? <Repeat1 /> : <Repeat />}
-                  </IconButton>
-                </div>
-                <div dir="ltr" className="mt-3 flex items-center justify-center gap-2">
-                  <IconButton
-                    label={muted ? t('player.unmute') : t('player.mute')}
-                    size="sm"
-                    onClick={() => void sendCommand({ type: 'setMuted', muted: !muted })}
-                  >
-                    {muted || volume === 0 ? <VolumeX /> : <Volume2 />}
-                  </IconButton>
-                  <Slider
-                    label={t('player.volume')}
-                    valueLabel={(v) => `${String(Math.round(v * 100))}%`}
-                    className="w-40"
-                    {...volumeProps}
-                    max={1}
-                    step={0.01}
-                  />
-                </div>
+              <div className="flex min-w-11 items-center justify-end gap-1">
+                <Slot name="nowPlaying.header" />
               </div>
             </div>
-            {activeSide && (
-              <div
-                className={cn(
-                  'min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-border/40 bg-bg-elevated/55 shadow-2xl backdrop-blur-2xl md:flex',
-                  showPlayer ? 'hidden' : 'flex',
-                )}
-              >
-                <div className="hidden shrink-0 justify-center px-4 pt-4 md:flex">
-                  <Tabs name="wide" tabs={tabItems} active={activeSide.id} onChange={choose} />
+            <div className="relative mx-auto flex h-full max-w-[92rem] flex-col gap-3 px-3 pt-17 pb-3 rail:grid rail:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] rail:grid-rows-[minmax(0,1fr)] rail:gap-6 rail:px-6 rail:pt-20 rail:pb-32 wide:gap-12 wide:px-10">
+              {phone && tabs.length > 0 && (
+                <div className="shrink-0">
+                  <Tabs
+                    name="narrow"
+                    fadeEdge
+                    tabs={[{ id: 'player', label: t('nowPlaying.region') }, ...tabItems]}
+                    active={showSide ? activeSide.id : 'player'}
+                    onChange={(id) => (id === 'player' ? showPlayer() : choose(id))}
+                  />
                 </div>
-                <div className="min-h-0 flex-1 pt-2">
-                  <FeatureBoundary featureId={activeSide.featureId}>
-                    {createElement(activeSide.component)}
-                  </FeatureBoundary>
+              )}
+              {(!phone || !showSide) && (
+                <div className="flex min-h-0 flex-1 flex-col gap-4">
+                  <Cover />
+                  <Heading phone={phone} />
                 </div>
-              </div>
-            )}
+              )}
+              {showSide && (
+                <div className="flex min-h-0 flex-1 flex-col gap-3">
+                  {!phone && (
+                    <div className="shrink-0">
+                      <Tabs name="wide" tabs={tabItems} active={activeSide.id} onChange={choose} />
+                    </div>
+                  )}
+                  <div className="np-side relative min-h-0 flex-1">
+                    <FeatureBoundary featureId={activeSide.featureId}>
+                      {createElement(activeSide.component)}
+                    </FeatureBoundary>
+                  </div>
+                </div>
+              )}
+              {phone && (
+                <PhoneControls
+                  queueShown={showSide && activeSide.id === 'queue'}
+                  {...(hasQueue
+                    ? {
+                        onQueue: () =>
+                          showSide && activeSide.id === 'queue' ? showPlayer() : choose('queue'),
+                      }
+                    : {})}
+                />
+              )}
+            </div>
           </div>
         </motion.section>
       )}

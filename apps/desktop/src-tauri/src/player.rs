@@ -9,31 +9,33 @@
 //!   Nothing else is reachable from that webview (see `capabilities/player.json`).
 
 use serde::{Deserialize, Serialize};
-use tauri::{
-    AppHandle, Emitter, Manager, Runtime, WebviewUrl, WebviewWindowBuilder, Window, WindowEvent,
-};
+use tauri::{AppHandle, Emitter, Manager, Runtime, Window};
+#[cfg(desktop)]
+use tauri::{WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 pub const PLAYER_LABEL: &str = "player";
 pub const MAIN_LABEL: &str = "main";
+#[cfg(desktop)]
 pub const MINI_LABEL: &str = "mini";
+#[cfg(desktop)]
 const PLAYER_URL: &str = "https://music.youtube.com/";
 /// Tauri event name the UI listens on. Must match `BRIDGE_EVENT_CHANNEL` in the bridge protocol.
 const BRIDGE_EVENT_CHANNEL: &str = "player:event";
 /// Upper bound on a single bridge event payload; anything larger is dropped. InnerTube
 /// responses (home feed, long playlists) can run to a few MB.
-const MAX_EVENT_BYTES: usize = 16 * 1024 * 1024;
+pub(crate) const MAX_EVENT_BYTES: usize = 16 * 1024 * 1024;
 
 /// Built by `pnpm build:bridge` (packages/bridge → dist/bridge.js) and embedded at compile time.
-const BRIDGE_SCRIPT: &str = include_str!("../../../../packages/bridge/dist/bridge.js");
+pub(crate) const BRIDGE_SCRIPT: &str = include_str!("../../../../packages/bridge/dist/bridge.js");
 
 /// Google refuses sign-in from user agents it recognises as embedded webviews, so the player
 /// webview presents itself as the platform's mainstream browser. We do not hide that it is a
 /// webview from YouTube in any other way.
-#[cfg(target_os = "macos")]
+#[cfg(all(desktop, target_os = "macos"))]
 const USER_AGENT: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.3 Safari/605.1.15";
-#[cfg(target_os = "windows")]
+#[cfg(all(desktop, target_os = "windows"))]
 const USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36 Edg/133.0.0.0";
-#[cfg(target_os = "linux")]
+#[cfg(all(desktop, target_os = "linux"))]
 const USER_AGENT: &str = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36";
 
 /// Commands the UI may send to the player. Mirrors `PlayerCommandSchema` in
@@ -236,6 +238,7 @@ impl PlayerCommand {
 
 #[derive(Debug, thiserror::Error)]
 pub enum PlayerError {
+    #[cfg_attr(not(desktop), allow(dead_code))]
     #[error("player window is not available")]
     NoPlayerWindow,
     #[error("invalid command: {0}")]
@@ -244,6 +247,9 @@ pub enum PlayerError {
     WrongWindow(String),
     #[error("event payload too large")]
     PayloadTooLarge,
+    #[cfg(target_os = "android")]
+    #[error("{0}")]
+    Mobile(String),
     #[error(transparent)]
     Tauri(#[from] tauri::Error),
     #[error(transparent)]
@@ -256,6 +262,7 @@ impl Serialize for PlayerError {
     }
 }
 
+#[cfg(desktop)]
 pub fn create_player_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     let url = WebviewUrl::External(PLAYER_URL.parse().expect("static URL is valid"));
     // Dev aid: start with the player window visible to see what the page is showing.
@@ -291,70 +298,173 @@ pub async fn youtube_set_enabled<R: Runtime>(
     enabled: bool,
 ) -> Result<(), String> {
     crate::settings::set_youtube_enabled(&app, enabled).map_err(|e| e.to_string())?;
-    match (enabled, app.get_webview_window(PLAYER_LABEL)) {
-        (true, None) => create_player_window(&app).map_err(|e| e.to_string()),
-        (false, Some(window)) => window.destroy().map_err(|e| e.to_string()),
-        _ => Ok(()),
+    #[cfg(desktop)]
+    {
+        match (enabled, app.get_webview_window(PLAYER_LABEL)) {
+            (true, None) => create_player_window(&app).map_err(|e| e.to_string()),
+            (false, Some(window)) => window.destroy().map_err(|e| e.to_string()),
+            _ => Ok(()),
+        }
+    }
+    #[cfg(target_os = "android")]
+    {
+        crate::mobile_player::set_enabled(&app, enabled).await
+    }
+    #[cfg(not(any(desktop, target_os = "android")))]
+    {
+        let _ = enabled;
+        Ok(())
     }
 }
 
-/// Fire-and-forget variant for native callers (tray, shortcuts, MPRIS); errors are logged.
-pub fn dispatch<R: Runtime>(app: &AppHandle<R>, command: PlayerCommand) {
-    // A local song is playing: the UI's own player takes the command, not the YouTube page.
-    if crate::local::is_active(app) {
-        crate::local::forward(app, &command);
-        return;
-    }
-    // YouTube Music is switched off: there is no web player to take the command.
-    if app.get_webview_window(PLAYER_LABEL).is_none() {
-        return;
-    }
-    if let Err(e) = player_command(app.clone(), command) {
-        eprintln!("[player] {e}");
-    }
-}
-
-/// UI → player. Evaluates a single, serialised, serde-validated command in the player webview.
-#[tauri::command]
-pub fn player_command<R: Runtime>(
-    app: AppHandle<R>,
-    command: PlayerCommand,
+#[cfg(desktop)]
+fn eval_command<R: Runtime>(
+    app: &AppHandle<R>,
+    command: &PlayerCommand,
 ) -> Result<(), PlayerError> {
     command.validate()?;
     let player = app
         .get_webview_window(PLAYER_LABEL)
         .ok_or(PlayerError::NoPlayerWindow)?;
     // serde_json output is a JS-safe literal; `dispatch` is frozen on a non-configurable global.
-    let json = serde_json::to_string(&command)?;
+    let json = serde_json::to_string(command)?;
     player.eval(format!(
         "window.__melodesk__ && window.__melodesk__.dispatch({json});"
     ))?;
     Ok(())
 }
 
+/// Fire-and-forget variant for native callers (tray, shortcuts, MPRIS, mobile notifications); errors are logged.
+pub fn dispatch<R: Runtime>(app: &AppHandle<R>, command: PlayerCommand) {
+    // A local song is playing: the UI's own player takes the command, not the YouTube page.
+    if crate::local::is_active(app) {
+        crate::local::forward(app, &command);
+        return;
+    }
+    #[cfg(desktop)]
+    {
+        // YouTube Music is switched off: there is no web player to take the command.
+        if app.get_webview_window(PLAYER_LABEL).is_none() {
+            return;
+        }
+        if let Err(e) = eval_command(app, &command) {
+            eprintln!("[player] {e}");
+        }
+    }
+    #[cfg(target_os = "android")]
+    {
+        let app = app.clone();
+        tauri::async_runtime::spawn(async move {
+            if let Err(e) = player_command(app, command).await {
+                eprintln!("[player] {e}");
+            }
+        });
+    }
+    #[cfg(not(any(desktop, target_os = "android")))]
+    let _ = command;
+}
+
+/// UI → player. Evaluates a single, serialised, serde-validated command in the player webview.
+#[tauri::command]
+pub async fn player_command<R: Runtime>(
+    app: AppHandle<R>,
+    command: PlayerCommand,
+) -> Result<(), PlayerError> {
+    #[cfg(desktop)]
+    {
+        eval_command(&app, &command)
+    }
+    #[cfg(target_os = "android")]
+    {
+        command.validate()?;
+        let json = serde_json::to_string(&command)?;
+        crate::mobile_player::dispatch_command(&app, json)
+            .await
+            .map_err(PlayerError::Mobile)
+    }
+    #[cfg(not(any(desktop, target_os = "android")))]
+    {
+        let _ = (app, command);
+        Err(PlayerError::NoPlayerWindow)
+    }
+}
+
 /// Show or hide the player window (used for sign-in and for anything we don't re-implement yet).
 #[tauri::command]
-pub fn player_set_visible<R: Runtime>(app: AppHandle<R>, visible: bool) -> Result<(), PlayerError> {
-    let player = app
-        .get_webview_window(PLAYER_LABEL)
-        .ok_or(PlayerError::NoPlayerWindow)?;
-    if visible {
-        player.show()?;
-        player.set_focus()?;
-    } else {
-        player.hide()?;
+pub async fn player_set_visible<R: Runtime>(
+    app: AppHandle<R>,
+    visible: bool,
+) -> Result<(), PlayerError> {
+    #[cfg(desktop)]
+    {
+        let player = app
+            .get_webview_window(PLAYER_LABEL)
+            .ok_or(PlayerError::NoPlayerWindow)?;
+        if visible {
+            player.show()?;
+            player.set_focus()?;
+        } else {
+            player.hide()?;
+        }
+        Ok(())
     }
-    Ok(())
+    #[cfg(target_os = "android")]
+    {
+        crate::mobile_player::set_visible(&app, visible)
+            .await
+            .map_err(PlayerError::Mobile)
+    }
+    #[cfg(not(any(desktop, target_os = "android")))]
+    {
+        let _ = (app, visible);
+        Err(PlayerError::NoPlayerWindow)
+    }
 }
 
 /// Load the player page again: the way out when YouTube Music's page got stuck or never attached.
 /// Playback stops and starts over from the page's own state; nothing else is touched.
 #[tauri::command]
-pub fn player_reload<R: Runtime>(app: AppHandle<R>) -> Result<(), PlayerError> {
-    let player = app
-        .get_webview_window(PLAYER_LABEL)
-        .ok_or(PlayerError::NoPlayerWindow)?;
-    player.eval("window.location.reload();")?;
+pub async fn player_reload<R: Runtime>(app: AppHandle<R>) -> Result<(), PlayerError> {
+    #[cfg(desktop)]
+    {
+        let player = app
+            .get_webview_window(PLAYER_LABEL)
+            .ok_or(PlayerError::NoPlayerWindow)?;
+        player.eval("window.location.reload();")?;
+        Ok(())
+    }
+    #[cfg(target_os = "android")]
+    {
+        crate::mobile_player::reload(&app)
+            .await
+            .map_err(PlayerError::Mobile)
+    }
+    #[cfg(not(any(desktop, target_os = "android")))]
+    {
+        let _ = app;
+        Err(PlayerError::NoPlayerWindow)
+    }
+}
+
+pub(crate) fn handle_bridge_event<R: Runtime>(
+    app: &AppHandle<R>,
+    event: serde_json::Value,
+) -> Result<(), PlayerError> {
+    let bytes = serde_json::to_vec(&event)?;
+    if bytes.len() > MAX_EVENT_BYTES {
+        return Err(PlayerError::PayloadTooLarge);
+    }
+    #[cfg(debug_assertions)]
+    dev::observe(&event, &bytes);
+    // While a local song plays, the tray follows it (see `local_report`), not the idle web player.
+    if !crate::local::is_active(app) {
+        crate::native::observe(app, &event);
+    }
+    #[cfg(desktop)]
+    if app.get_webview_window(MINI_LABEL).is_some() {
+        app.emit_to(MINI_LABEL, BRIDGE_EVENT_CHANNEL, event.clone())?;
+    }
+    app.emit_to(MAIN_LABEL, BRIDGE_EVENT_CHANNEL, event)?;
     Ok(())
 }
 
@@ -368,22 +478,7 @@ pub fn bridge_emit<R: Runtime>(
     if window.label() != PLAYER_LABEL {
         return Err(PlayerError::WrongWindow(window.label().to_string()));
     }
-    let bytes = serde_json::to_vec(&event)?;
-    if bytes.len() > MAX_EVENT_BYTES {
-        return Err(PlayerError::PayloadTooLarge);
-    }
-    #[cfg(debug_assertions)]
-    dev::observe(&event, &bytes);
-    // While a local song plays, the tray follows it (see `local_report`), not the idle web player.
-    if !crate::local::is_active(window.app_handle()) {
-        crate::native::observe(window.app_handle(), &event);
-    }
-    let app = window.app_handle();
-    if app.get_webview_window(MINI_LABEL).is_some() {
-        app.emit_to(MINI_LABEL, BRIDGE_EVENT_CHANNEL, event.clone())?;
-    }
-    app.emit_to(MAIN_LABEL, BRIDGE_EVENT_CHANNEL, event)?;
-    Ok(())
+    handle_bridge_event(window.app_handle(), event)
 }
 
 /// Debug-build aids: mirror bridge log/health/capability events to stderr, and when

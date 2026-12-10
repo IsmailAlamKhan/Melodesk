@@ -27,11 +27,11 @@ export function ShelfView({ shelf }: { shelf: Shelf }) {
         <header className="flex items-end justify-between px-2 pb-1">
           <div className="min-w-0">
             {shelf.subtitle && (
-              <div className="text-xs font-medium tracking-wide text-fg-subtle uppercase">
+              <div className="text-[11px] font-semibold tracking-wider text-accent uppercase">
                 {shelf.subtitle}
               </div>
             )}
-            <h2 className="truncate font-display text-[22px] leading-8 font-bold tracking-tight">
+            <h2 className="truncate font-display text-[22px] leading-8 font-extrabold tracking-tight md:text-2xl">
               {more ? (
                 <Link to={more} className="hover:underline">
                   {shelf.title}
@@ -41,34 +41,24 @@ export function ShelfView({ shelf }: { shelf: Shelf }) {
               )}
             </h2>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             {more && (
               <Link
                 to={more}
-                className="me-2 px-2 text-sm font-semibold text-fg-muted hover:text-fg hover:underline"
+                className="me-1 rounded-full border border-fg/[0.08] bg-surface-container/80 px-3.5 py-1 text-xs font-semibold text-fg-muted transition-colors hover:border-accent/40 hover:text-fg"
               >
                 {t('common.more')}
               </Link>
             )}
             {shelf.layout === 'carousel' && (
-              <>
-                <IconButton
-                  label={t('shelf.previous')}
-                  size="sm"
-                  className="max-rail:hidden"
-                  onClick={() => scrollBy(-1)}
-                >
+              <div className="flex items-center rounded-full border border-fg/[0.08] bg-surface-container/80 p-0.5 max-rail:hidden">
+                <IconButton label={t('shelf.previous')} size="sm" onClick={() => scrollBy(-1)}>
                   <ChevronLeft className="rtl:-scale-x-100" />
                 </IconButton>
-                <IconButton
-                  label={t('shelf.next')}
-                  size="sm"
-                  className="max-rail:hidden"
-                  onClick={() => scrollBy(1)}
-                >
+                <IconButton label={t('shelf.next')} size="sm" onClick={() => scrollBy(1)}>
                   <ChevronRight className="rtl:-scale-x-100" />
                 </IconButton>
-              </>
+              </div>
             )}
           </div>
         </header>
@@ -76,7 +66,7 @@ export function ShelfView({ shelf }: { shelf: Shelf }) {
       {shelf.layout === 'carousel' && (
         <div
           ref={scroller}
-          className="flex gap-1 overflow-x-auto scroll-smooth px-1 pb-2 [scrollbar-width:none]"
+          className="flex gap-1 overflow-x-auto scroll-smooth px-1 pt-1 pb-2 [scrollbar-width:none]"
         >
           {shelf.items.map((item) => (
             <ItemCard key={item.key} item={item} />

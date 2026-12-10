@@ -51,8 +51,15 @@ async function overflowing(page: Page): Promise<string[]> {
 test('a tab bar replaces the sidebar and navigates', async ({ page }) => {
   const tabs = page.getByRole('navigation', { name: 'Primary' });
   await expect(tabs).toBeVisible();
-  for (const name of ['Home', 'Explore', 'Library', 'Stats', 'Settings'])
+  for (const name of ['Home', 'Explore', 'Library', 'Settings'])
     await expect(tabs.getByRole('link', { name })).toBeVisible();
+  const more = tabs.getByRole('button', { name: 'More' });
+  await expect(more).toBeVisible();
+  await more.click();
+  for (const name of ['Local music', 'Server', 'Podcasts', 'Radio', 'Stats'])
+    await expect(tabs.getByRole('link', { name })).toBeVisible();
+  await tabs.getByRole('link', { name: 'Stats' }).click();
+  await expect(tabs.getByRole('link', { name: 'Stats' })).toBeHidden();
   await tabs.getByRole('link', { name: 'Settings' }).click();
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
   await tabs.getByRole('link', { name: 'Home' }).click();
@@ -67,11 +74,15 @@ test('every top-bar control fits, including the panel buttons', async ({ page })
 
 test('pages fit the window width', async ({ page }) => {
   const tabs = page.getByRole('navigation', { name: 'Primary' });
-  for (const name of ['Home', 'Explore', 'Library', 'Stats', 'Settings']) {
+  for (const name of ['Home', 'Explore', 'Library', 'Settings']) {
     await tabs.getByRole('link', { name }).click();
     await page.waitForTimeout(300);
     expect(await overflowing(page), name).toEqual([]);
   }
+  await tabs.getByRole('button', { name: 'More' }).click();
+  await tabs.getByRole('link', { name: 'Stats' }).click();
+  await page.waitForTimeout(300);
+  expect(await overflowing(page), 'Stats').toEqual([]);
   const box = page.getByRole('combobox', { name: /Search/u });
   await box.fill('daft punk');
   await box.press('Enter');
@@ -110,6 +121,17 @@ test('the player bar is compact: transport only, and tapping the cover opens Now
   await expect(
     page.getByRole('dialog', { name: /now playing/iu }).or(page.getByText('Test Song').nth(1)),
   ).toBeVisible();
+  const npRegion = page.getByRole('region', { name: /now playing/iu });
+  const npTabs = npRegion.getByRole('tab');
+  const firstTabBox = await npTabs.first().boundingBox();
+  expect(firstTabBox).not.toBeNull();
+  expect(firstTabBox?.x ?? -1).toBeGreaterThanOrEqual(0);
+  const tabCount = await npTabs.count();
+  for (let i = 0; i < tabCount; i += 1) {
+    const tabBox = await npTabs.nth(i).boundingBox();
+    expect(tabBox).not.toBeNull();
+    expect(tabBox?.height ?? 99).toBeLessThanOrEqual(42);
+  }
   expect(await overflowing(page), 'now playing').toEqual([]);
 });
 
@@ -205,8 +227,8 @@ test.describe('in between: a navigation rail', () => {
     await expect(rail).toBeVisible();
     await expect(rail.getByRole('link', { name: 'Library' })).toBeVisible();
     const box = await rail.boundingBox();
-    expect(box?.width).toBe(80);
-    expect(box?.x).toBe(0);
+    expect(box?.width).toBe(76);
+    expect(box?.x).toBe(10);
     for (const name of ['Home', 'Explore', 'Library', 'Stats', 'Settings']) {
       await rail.getByRole('link', { name }).click();
       await page.waitForTimeout(300);

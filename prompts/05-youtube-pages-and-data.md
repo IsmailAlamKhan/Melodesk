@@ -31,8 +31,10 @@ the player being `ready`), `persister.ts` (SQLite-backed query cache with `shoul
 `query-cache` key skipped by backup/sync), `kv.ts` (settings table: `kvGet/kvSet/kvDel`, `onKvChange`),
 `queryClient.ts`, `lyricsOverride.ts`.
 
-**Features** (all `dependsOn: ['youtube-music']`): `home` (shelves + `home.top` slot cards + Welcome
-sign-in panel while signed out), `browse` (Explore, charts, moods, new releases), `search` (top-bar
+**Features** (all `dependsOn: ['youtube-music']`): `home` (a greeting and mood chips, `home.top` slot
+cards, a bento of the first song, album and artist shelves of the first page (`arrange.ts`, tiles in
+`BentoTiles.tsx`; the `home.bento` slot adds a tile, which is how resume appears there; a missing kind
+leaves no hole), then the other shelves; Welcome sign-in panel while signed out), `browse` (Explore, charts, moods, new releases), `search` (top-bar
 combobox with live suggestions and recent searches, `/search` page with filters; top result opening an
 artist, one-click rows), `library` (playlists, songs, albums, artists, podcasts, history; sidebar
 playlists; create/rename/delete; add-to-playlist dialog), `detail` (artist, album, playlist pages with
@@ -41,8 +43,8 @@ saved song at its position through the page's own endpoint), `audio-engine` (EQ/
 player; not available on macOS and Linux webviews).
 
 **Shell pieces**: `app/Welcome.tsx` (signed-out state: open the player to sign in, or paste a link),
-`HealthBanner` (bridge degraded/dead), `OfflineBanner`, `PageCrashed`, `Layout`, `Sidebar`/`BottomNav`
-(narrow windows), `components/` (ItemCard, ItemRow, ShelfView, PageHeaderView, EditableTrackList,
+`HealthBanner` (bridge degraded/dead), `OfflineBanner`, `PageCrashed`, `Layout`, `shell/Rail`/`shell/BottomNav`
+(phones), `components/` (ItemCard, ItemRow, ShelfView, PageHeaderView, EditableTrackList,
 ItemMenu, ArtistLinks, Marquee, BeatRing…). Account section (settings → General) lives in the
 youtube-music feature.
 
@@ -52,6 +54,7 @@ youtube-music feature.
 
 ## Acceptance
 
+- `features/home/arrange.test.ts` and e2e `home-bento.e2e.ts` (the tiles, no shelf shown twice).
 - Adapter fixture tests pass. e2e `browse.e2e.ts`: search shows results; a result row plays or opens with
   one click anywhere on it; a top result that is an artist opens the artist; the artist in the player bar
   opens the artist page; the queue panel lists the page queue and double-click jumps; **no unexpected

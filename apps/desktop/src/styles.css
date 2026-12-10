@@ -1,6 +1,35 @@
 @import 'tailwindcss';
 @import '@melodesk/ui/tokens.css';
+@import '@melodesk/ui/components.css';
 @source '../../../packages/ui/src';
+
+/* Roboto Flex (SIL Open Font License), for headings: one variable file for weight and width. Latin
+   only; other scripts fall back to the system font. Bundled, as the CSP allows no font servers. */
+@font-face {
+  font-family: 'Roboto Flex';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 1000;
+  font-stretch: 25% 151%;
+  src: url('../node_modules/@fontsource-variable/roboto-flex/files/roboto-flex-latin-ext-wdth-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Roboto Flex';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 1000;
+  font-stretch: 25% 151%;
+  src: url('../node_modules/@fontsource-variable/roboto-flex/files/roboto-flex-latin-wdth-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 html,
 body,
@@ -19,15 +48,42 @@ body {
   cursor: default;
 }
 
-/* macOS: the window carries an NSVisualEffect sidebar material; let it show through the sidebar. */
-:root[data-platform='macos'] body {
-  background: transparent;
+/* How much room the floating player takes at the bottom of a page (on a phone it is in the flow,
+   and this is only used to lift toasts above it). */
+:root {
+  --dock-space: 5.75rem;
 }
-:root[data-platform='macos'] [data-vibrancy] {
-  background: color-mix(in oklch, var(--color-bg-elevated) 55%, transparent);
+@media (max-width: 599px) {
+  :root {
+    --dock-space: 11rem;
+  }
 }
-:root[data-platform='macos'] [data-content] {
-  background: var(--color-bg);
+/* A narrower dock puts the seek bar on a second row. */
+@media (min-width: 600px) and (max-width: 799px) {
+  :root {
+    --dock-space: 7rem;
+  }
+}
+
+/* macOS draws its window buttons in the top-left corner: the rail starts below them. */
+.rail-drag {
+  display: none;
+}
+@media (min-width: 600px) {
+  :root[data-platform='macos'] .rail {
+    margin-top: 1.75rem;
+  }
+  :root[data-platform='macos'] .rail-head {
+    height: 0.75rem;
+  }
+  :root[data-platform='macos'] .rail-drag {
+    display: block;
+    position: fixed;
+    top: 0;
+    inset-inline-start: 0;
+    width: var(--shell-start);
+    height: 2.25rem;
+  }
 }
 
 /* macOS draws the window buttons over the top-left corner; with no sidebar under them (narrow
@@ -157,21 +213,29 @@ input[type='range'] {
   }
 }
 
-/* A wash of the accent colour: the main content fades in from the top, the sidebar from its head. */
-[data-content] {
-  background-image: radial-gradient(
-    ellipse 90% 320px at 50% -40px,
-    color-mix(in oklch, var(--color-accent) 20%, transparent),
-    transparent
-  );
-  background-repeat: no-repeat;
+/* Cards and raised panels over the backdrop. */
+.bento-card {
+  background: var(--color-surface-container);
 }
-:root[data-theme='light'] [data-content] {
-  background-image: radial-gradient(
-    ellipse 90% 320px at 50% -40px,
-    color-mix(in oklch, var(--color-accent) 14%, transparent),
-    transparent
-  );
+:root[data-theme='light'] .bento-card {
+  background: var(--color-surface-container-lowest);
+}
+
+/* The tab bar stays clear of the phone's gesture area. */
+.nav-inset {
+  margin-bottom: max(0.625rem, env(safe-area-inset-bottom));
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.edge-fade-x {
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 22px), transparent 100%);
 }
 
 ::selection {
@@ -223,17 +287,25 @@ input[type='checkbox'][role='switch']:disabled {
   opacity: 0.4;
 }
 
-/* The player bar's wash follows the album art; registering the colour lets it fade between songs. */
-@property --bar-tint {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
+/* In Now Playing the lyrics sit straight on the backdrop: their bars lose the card look. */
+.np-side .lyrics-bar {
+  border-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
 }
-.player-bar {
-  transition: --bar-tint 700ms var(--ease-out);
+
+/* A page's own sticky row (search filters): solid enough that what scrolls under it stays under. */
+.sticky-bar {
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
 }
-@media (prefers-reduced-motion: reduce) {
-  .player-bar {
-    transition: none;
-  }
+
+/* "Reduce effects" means no blur anywhere: surfaces that relied on it turn solid. */
+:root[data-effects='reduced'] .sticky-bar {
+  background: var(--color-surface);
+}
+:root[data-effects='reduced'] * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }

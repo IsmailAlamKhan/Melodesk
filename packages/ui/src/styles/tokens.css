@@ -37,6 +37,21 @@
   inherits: true;
   initial-value: #000000;
 }
+@property --color-blob-1 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #000000;
+}
+@property --color-blob-2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #000000;
+}
+@property --color-blob-3 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #000000;
+}
 @property --color-border {
   syntax: '<color>';
   inherits: true;
@@ -236,6 +251,9 @@
     --color-bg 450ms var(--ease-out),
     --color-bg-elevated 450ms var(--ease-out),
     --color-bg-overlay 450ms var(--ease-out),
+    --color-blob-1 450ms var(--ease-out),
+    --color-blob-2 450ms var(--ease-out),
+    --color-blob-3 450ms var(--ease-out),
     --color-border 450ms var(--ease-out),
     --color-danger 450ms var(--ease-out),
     --color-error 450ms var(--ease-out),
@@ -291,9 +309,11 @@
   --font-sans:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI',
     system-ui, sans-serif;
+  /* Headings: bundled Roboto Flex, set wide, as Material 3 Expressive's display type. */
   --font-display:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI',
-    system-ui, sans-serif;
+    'Roboto Flex', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display',
+    'Segoe UI', system-ui, sans-serif;
+  --font-display--font-variation-settings: 'wdth' 118;
 
   /* material:dark:start */
   --color-accent: #e1cbff;
@@ -301,6 +321,9 @@
   --color-bg: #110b1a;
   --color-bg-elevated: #1e162b;
   --color-bg-overlay: #251b33;
+  --color-blob-1: #6f5892;
+  --color-blob-2: #355f10;
+  --color-blob-3: #424f3a;
   --color-border: #4f4261;
   --color-danger: #fd6f85;
   --color-error: #fd6f85;
@@ -356,6 +379,8 @@
   --radius-full: 9999px;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Material 3 Expressive motion: overshoots a little, then settles. */
+  --ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
   --duration-fast: 150ms;
   --duration-base: 200ms;
   --duration-slow: 250ms;
@@ -368,6 +393,9 @@
   --color-bg: #fef7ff;
   --color-bg-elevated: #f5eaff;
   --color-bg-overlay: #f1e3ff;
+  --color-blob-1: #dfc8ff;
+  --color-blob-2: #b8ec8c;
+  --color-blob-3: #d0ebc0;
   --color-border: #bea9da;
   --color-danger: #ac3149;
   --color-error: #ac3149;
@@ -420,6 +448,9 @@
   --color-bg: #000000;
   --color-bg-elevated: #1d1726;
   --color-bg-overlay: #251f2e;
+  --color-blob-1: #483369;
+  --color-blob-2: #1c3c00;
+  --color-blob-3: #273421;
   --color-border: #4f4261;
   --color-danger: #fd6f85;
   --color-error: #fd6f85;

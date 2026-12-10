@@ -106,9 +106,11 @@ export function SearchBox() {
     submit(s.text);
   };
 
+  const shortcutHint = document.documentElement.dataset['platform'] === 'macos' ? '⌘F' : 'Ctrl+F';
+
   return (
-    <div className="relative w-full min-w-0 max-w-xl">
-      <div className="flex h-10 items-center gap-2.5 rounded-full border border-transparent bg-bg-overlay px-3 md:px-4 transition-colors focus-within:border-accent focus-within:bg-bg-elevated focus-within:ring-4 focus-within:ring-accent-soft">
+    <div className="relative w-full max-w-xl min-w-0">
+      <div className="flex h-10 items-center gap-2 rounded-full border border-fg/[0.09] bg-surface-container/85 px-3 shadow-xs transition focus-within:border-accent/80 focus-within:bg-surface-container-high focus-within:ring-2 focus-within:ring-accent/25 md:px-4">
         <Search className="size-4 shrink-0 text-fg-subtle" />
         <input
           dir="auto"
@@ -146,7 +148,7 @@ export function SearchBox() {
           }}
           className="h-full min-w-0 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-fg-subtle"
         />
-        {value && (
+        {value ? (
           <Tooltip label={t('common.clear')}>
             <button
               type="button"
@@ -157,6 +159,13 @@ export function SearchBox() {
               <X className="size-4" />
             </button>
           </Tooltip>
+        ) : (
+          <kbd
+            aria-hidden
+            className="hidden shrink-0 items-center rounded-md border border-fg/10 bg-bg/50 px-1.5 py-0.5 text-[10px] font-semibold text-fg-subtle md:inline-flex"
+          >
+            {shortcutHint}
+          </kbd>
         )}
       </div>
       {showRecent && (
@@ -164,7 +173,7 @@ export function SearchBox() {
           id="search-suggestions"
           role="listbox"
           aria-label={t('search.recent')}
-          className="absolute top-11 right-0 left-0 z-30 overflow-hidden rounded-lg border border-border bg-bg-elevated py-1 shadow-xl"
+          className="bento-card absolute top-11 right-0 left-0 z-30 overflow-hidden rounded-2xl border border-fg/[0.1] py-1 shadow-2xl"
         >
           {recentRows.map((r, i) => (
             <li
@@ -198,7 +207,7 @@ export function SearchBox() {
         <ul
           id="search-suggestions"
           role="listbox"
-          className="absolute top-11 right-0 left-0 z-30 overflow-hidden rounded-lg border border-border bg-bg-elevated py-1 shadow-xl"
+          className="bento-card absolute top-11 right-0 left-0 z-30 overflow-hidden rounded-2xl border border-fg/[0.1] py-1 shadow-2xl"
         >
           {list.map((s, i) => (
             <li

@@ -11,6 +11,9 @@
       theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     root.dataset.theme = theme;
     root.dataset.density = p.density || 'comfortable';
+    var linux = /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
+    var reduce = typeof p.reduceEffects === 'boolean' ? p.reduceEffects : linux;
+    root.dataset.effects = reduce ? 'reduced' : 'full';
     var lang = p.language && p.language !== 'system' ? p.language : navigator.language || 'en';
     var rtl = /^(ar|he|fa|ur|ps|sd|ug|yi|dv|ckb)(-|$)/i.test(lang) || lang === 'ar-XB';
     root.dir = p.direction === 'rtl' || (p.direction !== 'ltr' && rtl) ? 'rtl' : 'ltr';

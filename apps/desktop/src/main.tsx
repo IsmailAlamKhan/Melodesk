@@ -16,11 +16,17 @@ import { getCurrent, onOpenUrl } from '@tauri-apps/plugin-deep-link';
 import './styles.css';
 
 // Platform hint for CSS (translucent sidebar over macOS vibrancy, native scrollbars…).
-document.documentElement.dataset['platform'] = navigator.userAgent.includes('Macintosh')
-  ? 'macos'
-  : navigator.userAgent.includes('Windows')
-    ? 'windows'
-    : 'linux';
+// Check Android before Linux because Android user agents include "Linux".
+const ua = navigator.userAgent;
+document.documentElement.dataset['platform'] = /Android/i.test(ua)
+  ? 'android'
+  : /iPhone|iPad|iPod/i.test(ua)
+    ? 'ios'
+    : ua.includes('Macintosh')
+      ? 'macos'
+      : ua.includes('Windows')
+        ? 'windows'
+        : 'linux';
 /** The name of an extra native window this page is (`mini`, `lyrics`), or null in the main window. */
 function extraWindowName(): string | null {
   const name = new URLSearchParams(window.location.search).get('window');

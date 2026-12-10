@@ -13,11 +13,14 @@ export function DesktopSection() {
   const settings = useSettings((s) => s.settings);
   const settingsError = useSettings((s) => s.error);
   const update = useSettings((s) => s.update);
+  const platform = document.documentElement.dataset['platform'];
+  const isMobile = platform === 'android' || platform === 'ios';
   const isMac = navigator.userAgent.includes('Macintosh');
+  if (isMobile && !youtube) return null;
   return (
     <section className="flex flex-col gap-3">
       <h2 className="font-semibold">{t('settings.desktop')}</h2>
-      {settings && (
+      {!isMobile && settings && (
         <>
           <Toggle
             label={t('settings.closeToTray')}
@@ -38,7 +41,7 @@ export function DesktopSection() {
           />
         </>
       )}
-      {settingsError && (
+      {!isMobile && settingsError && (
         <p role="alert" className="text-xs text-danger">
           {settingsError}
         </p>

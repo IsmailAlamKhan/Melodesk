@@ -13,6 +13,16 @@ export interface Release {
  */
 export const RELEASES: readonly Release[] = [
   {
+    version: '0.14.0',
+    highlights: [
+      'whatsNew.v0_14_0.a',
+      'whatsNew.v0_14_0.b',
+      'whatsNew.v0_14_0.c',
+      'whatsNew.v0_14_0.d',
+      'whatsNew.v0_14_0.e',
+    ],
+  },
+  {
     version: '0.13.3',
     highlights: ['whatsNew.v0_13_3.a', 'whatsNew.v0_13_3.b'],
   },

@@ -1,6 +1,6 @@
 # 91 — Status
 
-State as of **v0.13.3** (released). "Verified" means covered by tests that pass in CI; **none** of it has
+State as of **v0.14.0**. "Verified" means covered by tests that pass in CI; **none** of it has
 been run against the real thing unless it says so.
 
 | Area                                                         | Built                                   | Verified how                                                                                                        | Not verified                                                                                |
@@ -17,13 +17,16 @@ been run against the real thing unless it says so.
 | Settings sync: GitHub sign-in                                | yes, **hidden**                         | parsing + fake flow                                                                                                 | needs `MELODESK_GITHUB_CLIENT_ID` (an OAuth app with Device Flow); never run against GitHub |
 | Settings sync: Melodesk server (encrypted, full config)      | yes                                     | crypto + engine tests, e2e, the live server answered hand-made requests (health, put, stale put 409, get, head)     | the app talking to the live server end to end; the sync code flow on a second computer      |
 | Sync server on Vercel + Upstash                              | **deployed**, `melodesk.ismailalam.com` | live requests, 12 handler tests                                                                                     | load, the free-tier command quota under real use                                            |
+| Rail + Dock shell, Now Playing, Home tiles, phone layout     | yes                                     | unit + e2e (Chromium); the shell seen in the real macOS app                                                         | playing music in the real app window; Windows and Linux; a touch screen; glass performance  |
+| Material You colours (cover, system, picked)                 | yes                                     | unit + e2e, Rust tests (macOS)                                                                                      | the system colour in a running app on any OS; Windows/Linux readers only built in CI        |
+| Android app                                                  | **work in progress**, not released      | none                                                                                                                | never built or run                                                                          |
 | Skip ad                                                      | yes                                     | e2e; selectors read from YouTube's player script                                                                    | **a real ad**                                                                               |
 | Video                                                        | yes                                     | e2e; layout and switch tested live                                                                                  | the full path in the installed app (owner to confirm)                                       |
-| Release pipeline                                             | yes                                     | 14 releases published                                                                                               | notarization, Windows signing                                                               |
+| Release pipeline                                             | yes                                     | releases published through release-please                                                                           | notarization, Windows signing                                                               |
 
 ## Open items
 
-1. Owner to confirm video and Skip ad in the installed app (v0.13.3).
+1. Owner to confirm video and Skip ad in the installed app, and to look at the new shell while music plays.
 2. Register a GitHub OAuth app (Device Flow) and set `MELODESK_GITHUB_CLIENT_ID` to show GitHub sign-in.
 3. Try Melodesk sync between two real computers; watch the Upstash command count.
 4. Playback sync across devices: **planned, not built** ([99](99-planned-playback-sync.md)).

@@ -35,6 +35,7 @@ export default defineFeature({
   description: 'feature.lyricsOverlay.description',
   icon: Captions,
   dependsOn: ['lyrics'],
+  desktopOnly: true,
   scope: 'all',
   contributes: {
     windows: { lyrics: OverlayWindow },

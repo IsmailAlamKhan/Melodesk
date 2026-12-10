@@ -6,7 +6,7 @@ export function Toaster() {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed bottom-24 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-2"
+      className="pointer-events-none fixed bottom-[calc(var(--dock-space,5rem)+0.75rem)] left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-2"
     >
       <AnimatePresence>
         {toasts.map((t) => (

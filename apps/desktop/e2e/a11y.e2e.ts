@@ -89,9 +89,11 @@ test('the main screens have no accessibility violations (dark)', async ({ page }
   await page.keyboard.press('?');
   await audit(page, 'keyboard shortcuts', found);
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Queue' }).first().click();
+  // Exact: the open panel has a "Queue tools" button of its own.
+  const queueButton = page.getByRole('button', { name: 'Queue', exact: true });
+  await queueButton.click();
   await audit(page, 'queue panel', found);
-  await page.getByRole('button', { name: 'Queue' }).first().click();
+  await queueButton.click();
   await page.getByRole('button', { name: 'Open now playing' }).click();
   await audit(page, 'now playing lyrics', found);
   for (const tab of ['Queue', 'Visualizer']) {
@@ -112,6 +114,24 @@ test('and in the light theme', async ({ page }) => {
   await audit(page, 'settings Appearance', found);
   await page.getByRole('button', { name: 'Open now playing' }).click();
   await audit(page, 'now playing', found);
+  expect(found).toEqual([]);
+});
+
+test('and in the black theme, with a panel open and the player menu', async ({ page }) => {
+  const found: string[] = [];
+  await page.addInitScript(() => {
+    localStorage.setItem('melodesk.appearance', JSON.stringify({ theme: 'amoled' }));
+  });
+  await start(page);
+  await audit(page, 'home', found);
+  await page.getByRole('button', { name: 'Queue', exact: true }).click();
+  await audit(page, 'queue panel', found);
+  await page.getByRole('button', { name: 'Player menu' }).click();
+  await audit(page, 'player menu', found);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Expand sidebar' }).click();
+  await openSettings(page, 'Appearance');
+  await audit(page, 'settings Appearance', found);
   expect(found).toEqual([]);
 });
 

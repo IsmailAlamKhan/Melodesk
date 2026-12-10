@@ -185,7 +185,7 @@ describe('the plugin', () => {
     }) as unknown as PluginContext;
 
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'Date'] });
     store.clear();
     urls.length = 0;
     headers.length = 0;

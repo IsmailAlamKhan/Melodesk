@@ -78,8 +78,8 @@ export function LineActions({
                 type="button"
                 aria-label={t('lyrics.line.actions')}
                 className={cn(
-                  'absolute end-1 top-1 grid size-8 place-items-center rounded-full bg-bg-overlay/80 text-fg-muted opacity-0 backdrop-blur-md transition-opacity',
-                  'hover:text-fg focus-visible:opacity-100 group-hover/line:opacity-100 group-focus-within/line:opacity-100 data-[state=open]:opacity-100',
+                  'absolute end-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full border border-fg/10 bg-bg-elevated/90 text-fg-muted opacity-0 shadow-sm backdrop-blur-md transition-opacity',
+                  'hover:border-fg/20 hover:text-fg focus-visible:opacity-100 group-hover/line:opacity-100 group-focus-within/line:opacity-100 data-[state=open]:opacity-100',
                 )}
               >
                 <MoreHorizontal className="size-4" />
@@ -110,10 +110,10 @@ export function ExplanationNote({ value }: { value: Explanation }) {
       role="note"
       aria-label={t('lyrics.line.explanation')}
       className={cn(
-        'relative mx-2 mt-1 mb-2 rounded-lg px-4 py-2 text-sm before:absolute before:inset-y-2 before:start-1.5 before:w-0.5 before:rounded-full',
+        'relative mx-2 mt-2 mb-3 rounded-2xl border px-4 py-3 text-sm leading-relaxed backdrop-blur-md before:absolute before:inset-y-3 before:start-2 before:w-0.5 before:rounded-full',
         value.state === 'error'
-          ? 'bg-danger/10 text-danger before:bg-danger'
-          : 'bg-bg-overlay/60 text-fg-muted before:bg-accent',
+          ? 'border-danger/20 bg-danger/10 text-danger before:bg-danger'
+          : 'border-fg/[0.08] bg-bg-elevated/75 text-fg-muted before:bg-accent',
       )}
     >
       {value.state === 'loading' && t('lyrics.line.explaining')}

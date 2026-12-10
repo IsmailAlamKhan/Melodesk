@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { emit, installTauri, sentCommands, startPlayback, TRACK } from './mock-tauri';
+import { openPlayerMenu } from './player-menu';
 
 const flags = (over: Record<string, unknown>) => ({
   type: 'flags',
@@ -20,11 +21,11 @@ test('the video button asks the page for video, and is off for a song that has n
   await installTauri(page);
   await page.goto('/');
   await startPlayback(page, { positionS: 2, track: TRACK });
-  const footer = page.locator('footer');
+  const menu = await openPlayerMenu(page);
 
   // A song with a video: the button works, and says what pressing it will do.
   await emit(page, flags({}));
-  const button = footer.getByRole('button', { name: 'Switch to video' });
+  const button = menu.getByRole('button', { name: 'Switch to video' });
   await expect(button).toBeEnabled();
   await button.click();
   await expect
@@ -35,9 +36,9 @@ test('the video button asks the page for video, and is off for a song that has n
 
   // The page says it is showing the video: the button now takes you back to the song.
   await emit(page, flags({ isVideo: true }));
-  await expect(footer.getByRole('button', { name: 'Switch to song' })).toBeEnabled();
+  await expect(menu.getByRole('button', { name: 'Switch to song' })).toBeEnabled();
 
   // A song the page says has no video: the button cannot be pressed, and says why.
   await emit(page, flags({ videoAvailable: false }));
-  await expect(footer.getByRole('button', { name: 'This song has no video' })).toBeDisabled();
+  await expect(menu.getByRole('button', { name: 'This song has no video' })).toBeDisabled();
 });

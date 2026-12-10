@@ -15,7 +15,7 @@ export function BeatGlow({ className }: { className?: string }) {
       ref={ref}
       aria-hidden
       className={cn(
-        'pointer-events-none absolute -inset-2 -z-10 rounded-2xl bg-[var(--bar-tint,var(--color-accent))] opacity-[calc(0.12+var(--energy,0)*0.6)] blur-xl will-change-[transform,opacity] [transform:scale(calc(0.92+var(--bass,0)*0.22))]',
+        'pointer-events-none absolute -inset-2 z-0 rounded-2xl bg-accent opacity-[calc(0.12+var(--energy,0)*0.6)] blur-xl will-change-[transform,opacity] [transform:scale(calc(0.92+var(--bass,0)*0.22))]',
         className,
       )}
     />

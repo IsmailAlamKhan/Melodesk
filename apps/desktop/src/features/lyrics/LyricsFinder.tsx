@@ -6,7 +6,7 @@ import { useT } from '../../i18n/index';
 import { usePlayerStore } from '../../player/store';
 
 const input =
-  'h-9 w-full rounded-md border border-border bg-bg-elevated px-3 text-sm text-fg outline-none focus:border-accent';
+  'h-9 w-full rounded-xl border border-fg/[0.1] bg-bg/75 px-3 text-sm text-fg outline-none transition-colors focus:border-accent';
 
 /**
  * "Which song is this?": for covers and uploads whose title says little, the listener types the
@@ -16,10 +16,12 @@ export function LyricsFinder({
   override,
   onSave,
   startOpen = false,
+  onClose,
 }: {
   override: LyricsOverride | null;
   onSave: (value: LyricsOverride | null) => void;
   startOpen?: boolean;
+  onClose?: () => void;
 }) {
   const t = useT();
   const track = usePlayerStore((s) => s.track);
@@ -31,7 +33,7 @@ export function LyricsFinder({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1.5 self-start text-xs text-fg-subtle hover:text-fg hover:underline"
+        className="inline-flex items-center gap-1.5 self-start rounded-full border border-fg/[0.09] bg-fg/[0.04] px-3 py-1 text-xs font-medium text-fg-muted transition-colors hover:border-fg/20 hover:bg-fg/[0.08] hover:text-fg"
       >
         <Search className="size-3.5" />
         {override ? t('lyrics.finder.change') : t('lyrics.finder.wrong')}
@@ -39,13 +41,13 @@ export function LyricsFinder({
     );
   return (
     <form
-      className="flex flex-col gap-2 rounded-md bg-bg-overlay px-3 py-3 text-xs text-fg-muted"
+      className="flex flex-col gap-3 rounded-2xl border border-fg/[0.1] bg-bg-elevated/85 p-4 text-xs text-fg-muted shadow-lg backdrop-blur-xl"
       onSubmit={(e) => {
         e.preventDefault();
         if (title.trim()) onSave({ title: title.trim(), artist: artist.trim() });
       }}
     >
-      <div>{t('lyrics.finder.hint')}</div>
+      <div className="leading-relaxed">{t('lyrics.finder.hint')}</div>
       <label className="flex flex-col gap-1">
         {t('lyrics.finder.title')}
         <input
@@ -64,7 +66,7 @@ export function LyricsFinder({
           onChange={(e) => setArtist(e.target.value)}
         />
       </label>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button type="submit" variant="primary" disabled={!title.trim()}>
           {t('lyrics.finder.search')}
         </Button>
@@ -79,6 +81,11 @@ export function LyricsFinder({
             }}
           >
             {t('lyrics.finder.reset')}
+          </Button>
+        )}
+        {onClose && (
+          <Button type="button" variant="ghost" className="ms-auto" onClick={onClose}>
+            {t('common.cancel')}
           </Button>
         )}
       </div>

@@ -27,7 +27,7 @@ shortcuts = ["dep:tauri-plugin-global-shortcut"]
 tauri-build = { version = "=2.7.3", features = [] }
 
 [dependencies]
-tauri = { version = "=2.12.4", features = ["tray-icon", "image-png", "macos-private-api"] }
+tauri = { version = "=2.12.4", features = ["macos-private-api"] }
 tauri-plugin-sql = { version = "=2.6.0", features = ["sqlite"] }
 tauri-plugin-store = "=2.5.0"
 tauri-plugin-notification = "=2.7.0"
@@ -37,7 +37,6 @@ tauri-plugin-process = "=2.4.0"
 tauri-plugin-http = "=2.8.3"
 tauri-plugin-dialog = "=2.8.3"
 tauri-plugin-fs = "=2.7.1"
-discord-rich-presence = { version = "=1.1.0", optional = true }
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = "=1.0.154"
 thiserror = "=2.0.21"
@@ -48,6 +47,8 @@ lofty = "=0.25.4"
 walkdir = "=2.5.0"
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri = { version = "=2.12.4", features = ["macos-private-api", "tray-icon", "image-png"] }
+discord-rich-presence = { version = "=1.1.0", optional = true }
 tauri-plugin-global-shortcut = { version = "=2.4.1", optional = true }
 tauri-plugin-autostart = "=2.7.0"
 tauri-plugin-deep-link = "=2.6.2"
@@ -59,9 +60,11 @@ window-vibrancy = "=0.8.1"
 # Linux has no keychain every desktop agrees on, so there it is kept in a file only the user can read.
 [target.'cfg(target_os = "macos")'.dependencies]
 keyring = { version = "=3.6.3", default-features = false, features = ["apple-native"] }
+objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "NSColor", "NSColorSpace"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 keyring = { version = "=3.6.3", default-features = false, features = ["windows-native"] }
+windows = { version = "=0.62.2", features = ["UI_ViewManagement"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 souvlaki = { version = "=0.8.3", default-features = false, features = ["use_zbus"] }

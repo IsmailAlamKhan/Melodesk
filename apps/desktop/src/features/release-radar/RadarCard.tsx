@@ -1,4 +1,4 @@
-import { IconButton } from '@melodesk/ui';
+import { Button, IconButton } from '@melodesk/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Disc3, X } from 'lucide-react';
 import { useNavigate } from 'react-router';
@@ -28,42 +28,51 @@ export function RadarCard() {
   if (!on) {
     if (hidden.data !== false) return null;
     return (
-      <div className="flex items-start gap-3 rounded-2xl border border-border/50 bg-bg-elevated p-3">
-        <Disc3 className="mt-0.5 size-5 shrink-0 text-fg-subtle" />
-        <div className="min-w-0 flex-1 text-sm">
-          <div className="font-medium">{t('radar.title')}</div>
-          <p className="mt-0.5 text-xs text-fg-muted">{t('radar.optIn', { name: source.label })}</p>
-          <button
-            type="button"
+      <div className="bento-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-fg/[0.08] px-4 py-3">
+        <div className="flex min-w-60 flex-1 items-center gap-3">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+            <Disc3 className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1 text-sm">
+            <div className="font-semibold">{t('radar.title')}</div>
+            <p className="line-clamp-2 text-xs text-fg-muted">
+              {t('radar.optIn', { name: source.label })}
+            </p>
+          </div>
+        </div>
+        <div className="ms-auto flex shrink-0 items-center gap-1.5">
+          <Button
+            variant="primary"
+            size="sm"
             onClick={() => {
               source.activate();
             }}
-            className="mt-2 h-8 rounded-md bg-fg px-3 text-xs font-medium text-bg hover:opacity-90"
           >
             {t('songInfo.enable', { name: source.label })}
-          </button>
+          </Button>
+          <IconButton
+            label={t('radar.dismiss')}
+            size="sm"
+            onClick={() => {
+              void dismiss().then(() => qc.setQueryData(['radar-dismissed'], true));
+            }}
+          >
+            <X className="size-4" />
+          </IconButton>
         </div>
-        <IconButton
-          label={t('radar.dismiss')}
-          onClick={() => {
-            void dismiss().then(() => qc.setQueryData(['radar-dismissed'], true));
-          }}
-        >
-          <X className="size-4" />
-        </IconButton>
       </div>
     );
   }
   const items = (list.data ?? []).slice(0, 6);
   if (list.isLoading)
     return (
-      <div className="rounded-2xl border border-border/50 bg-bg-elevated p-3 text-xs text-fg-muted">
+      <div className="bento-card rounded-2xl border border-fg/[0.08] p-3 text-xs text-fg-muted">
         {t('radar.loading')}
       </div>
     );
   if (items.length === 0) return null;
   return (
-    <div className="rounded-2xl border border-border/50 bg-bg-elevated p-3">
+    <div className="bento-card rounded-2xl border border-fg/[0.08] p-4">
       <div className="flex items-center gap-2 text-sm font-medium">
         <Disc3 className="size-4 text-accent" />
         {t('radar.title')}

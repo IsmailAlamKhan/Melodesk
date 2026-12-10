@@ -16,7 +16,7 @@ src/features/
 ```
 
 The `core/` folder is the small framework underneath (registry, slots, hooks). The `app/` folder
-is the shell around the features: the window layout, sidebar, player bar and shared components. They
+is the shell around the features: the window layout, rail, player and shared components. They
 contain no knowledge of any particular feature.
 
 ## Features and plugins are different layers
@@ -65,7 +65,7 @@ Everything goes under `contributes`; each key is an extension point.
 | Key         | Adds                                                                                      |
 | ----------- | ----------------------------------------------------------------------------------------- |
 | `routes`    | Pages (React Router route objects; they render inside the app layout)                     |
-| `nav`       | Sidebar links (`placement: 'bottom'` pins one above the footer)                           |
+| `nav`       | Rail and tab bar links (`placement: 'bottom'` pins one to the end)                        |
 | `panels`    | Panels in the right-hand column, with a toggle button in the top bar                      |
 | `overlays`  | Components that are always mounted outside the page: full-screen views, dialogs           |
 | `providers` | Components that wrap the whole app (context providers, the right-click menu)              |
@@ -102,8 +102,9 @@ error boundary so one broken contribution cannot take the page down.
 | ------------------- | --------------------------------------------- | ----------------------------------------- |
 | `topBar.center`     | Middle of the top bar (the search field)      |                                           |
 | `topBar.end`        | Right of the top bar, after the panel toggles |                                           |
-| `playerBar.end`     | Right end of the player bar                   |                                           |
-| `sidebar.sections`  | Below the sidebar navigation                  |                                           |
+| `playerBar.end`     | The player's "⋯" menu                         |                                           |
+| `sidebar.sections`  | Below the rail's destinations                 | compact                                   |
+| `home.bento`        | A tile at the top of Home                     |                                           |
 | `nowPlaying.header` | Buttons in the full-screen Now Playing header |                                           |
 | `nowPlaying.side`   | A column beside the artwork                   |                                           |
 | `lyrics.toolbar`    | Buttons in the lyrics toolbar                 |                                           |

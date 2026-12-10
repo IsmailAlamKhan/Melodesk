@@ -11,7 +11,7 @@ export default defineFeature({
   icon: History,
   dependsOn: ['youtube-music'],
   contributes: {
-    slots: { 'home.top': [{ id: 'resume', order: 10, component: ResumeCard }] },
+    slots: { 'home.bento': [{ id: 'resume', order: 10, component: ResumeCard }] },
   },
   start: startResumeRecorder,
 });

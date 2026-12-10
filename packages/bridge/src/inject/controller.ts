@@ -245,6 +245,8 @@ export class BridgeController {
         this.emitReady();
         this.emitTrack(true);
         this.emitState();
+        this.emitQueue(true);
+        this.emitFlags(true);
         this.probe();
         break;
       case 'data':
@@ -609,7 +611,7 @@ export class BridgeController {
       video: !!this.video,
       playerBar: !!playerBar,
       queue: !!queue,
-      mediaSession: 'mediaSession' in navigator,
+      mediaSession: Boolean((navigator as { mediaSession?: unknown } | undefined)?.mediaSession),
     };
     const notes = [
       `url: ${location.href.slice(0, 300)}`,
@@ -711,21 +713,82 @@ export class BridgeController {
 
 // -----------------------------------------------------------------------------
 
-function readTrack(player: YtPlayerElement | null): Track | null {
-  const meta = navigator.mediaSession.metadata;
+/** Reads the current track from MediaSession with fallback to player data and Redux queue state. */
+export function readTrack(player: YtPlayerElement | null): Track | null {
+  // Android WebView can omit navigator.mediaSession completely (reading .metadata throws).
+  const mediaSession = (navigator as { mediaSession?: MediaSession | null } | undefined)
+    ?.mediaSession;
+  const meta = mediaSession?.metadata ?? null;
   const data = player?.getVideoData?.();
-  const title = meta?.title ?? data?.title ?? '';
+  const dataVideoId = nonEmpty(data?.video_id);
+  const current = currentQueueItem(dataVideoId ?? undefined);
+  const videoId = dataVideoId ?? current?.videoId ?? null;
+  const title = nonEmpty(meta?.title) ?? nonEmpty(data?.title) ?? nonEmpty(current?.title) ?? '';
   if (!title) return null;
   // MediaSession artist for YTM is "Artist • Album • Year" in some locales; keep it raw for now,
   // the adapter package owns smarter parsing.
-  const artworkRaw = pickArtwork(meta?.artwork ?? []);
+  const artist = (
+    nonEmpty(meta?.artist) ??
+    nonEmpty(current?.artist) ??
+    nonEmpty(data?.author) ??
+    ''
+  ).slice(0, 512);
+  const album = (nonEmpty(meta?.album) ?? nonEmpty(current?.album))?.slice(0, 512) ?? null;
+  const fallbackThumb =
+    videoId && /^[A-Za-z0-9_-]{6,32}$/.test(videoId)
+      ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
+      : null;
+  const artworkRaw = pickArtwork(meta?.artwork ?? []) ?? current?.artworkUrl ?? fallbackThumb;
   return {
-    videoId: data?.video_id ?? null,
+    videoId,
     title: title.slice(0, 512),
-    artist: (meta?.artist ?? data?.author ?? '').slice(0, 512),
-    album: meta?.album ? meta.album.slice(0, 512) : null,
+    artist,
+    album,
     artworkUrl: artworkRaw,
   };
+}
+
+function nonEmpty(value: string | null | undefined): string | null {
+  return typeof value === 'string' && value.trim().length > 0 ? value : null;
+}
+
+function currentQueueItem(videoId?: string): QueueItem | null {
+  const state = safeCall(() => getStore()?.getState()) as
+    | {
+        queue?: {
+          items?: unknown[];
+          automixItems?: unknown[];
+          selectedItemIndex?: unknown;
+        };
+      }
+    | undefined;
+  const q = state?.queue;
+  if (!q) return null;
+  const rawItems: { raw: unknown; isAutomix: boolean }[] = [
+    ...(Array.isArray(q.items) ? q.items : []).map((raw) => ({ raw, isAutomix: false })),
+    ...(Array.isArray(q.automixItems) ? q.automixItems : []).map((raw) => ({
+      raw,
+      isAutomix: true,
+    })),
+  ];
+  if (
+    typeof q.selectedItemIndex === 'number' &&
+    q.selectedItemIndex >= 0 &&
+    q.selectedItemIndex < rawItems.length
+  ) {
+    const selected = rawItems[q.selectedItemIndex];
+    const parsed = selected ? queueItemFromState(selected.raw, selected.isAutomix) : null;
+    if (parsed && (!videoId || parsed.videoId === videoId)) {
+      return parsed;
+    }
+  }
+  if (videoId) {
+    for (const entry of rawItems) {
+      const parsed = queueItemFromState(entry.raw, entry.isAutomix);
+      if (parsed?.videoId === videoId) return parsed;
+    }
+  }
+  return null;
 }
 
 function pickArtwork(list: readonly MediaImage[]): string | null {

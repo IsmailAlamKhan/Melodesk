@@ -37,32 +37,49 @@ export function SongInfoTab() {
           })
         : null,
   });
-  if (!track) return <p className="p-4 text-sm text-fg-muted">{t('songInfo.nothing')}</p>;
+  if (!track)
+    return (
+      <div className="flex h-full items-center justify-center p-6 text-center text-sm text-fg-muted">
+        <p>{t('songInfo.nothing')}</p>
+      </div>
+    );
   if (!source) return null;
   if (!on)
     return (
-      <div className="flex flex-col gap-3 p-4 text-sm text-fg-muted">
-        <p>{t('songInfo.optIn', { name: source.label })}</p>
-        <button
-          type="button"
-          onClick={() => {
-            source.activate();
-          }}
-          className="h-9 self-start rounded-md bg-fg px-4 text-sm font-medium text-bg hover:opacity-90"
-        >
-          {t('songInfo.enable', { name: source.label })}
-        </button>
+      <div className="flex h-full items-center justify-center p-6">
+        <div className="flex max-w-md flex-col gap-3.5 rounded-2xl border border-fg/[0.08] bg-fg/[0.03] p-5 text-sm text-fg-muted backdrop-blur-md">
+          <p className="leading-relaxed">{t('songInfo.optIn', { name: source.label })}</p>
+          <button
+            type="button"
+            onClick={() => {
+              source.activate();
+            }}
+            className="h-9 self-start rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg shadow-[0_6px_18px_-6px_var(--color-accent)] transition hover:brightness-110"
+          >
+            {t('songInfo.enable', { name: source.label })}
+          </button>
+        </div>
       </div>
     );
-  if (q.isLoading) return <p className="p-4 text-sm text-fg-muted">{t('songInfo.loading')}</p>;
+  if (q.isLoading)
+    return (
+      <div className="flex h-full items-center justify-center p-6 text-sm text-fg-muted">
+        <p>{t('songInfo.loading')}</p>
+      </div>
+    );
   const info = q.data;
-  if (!info) return <p className="p-4 text-sm text-fg-muted">{t('songInfo.none')}</p>;
+  if (!info)
+    return (
+      <div className="flex h-full items-center justify-center p-6 text-sm text-fg-muted">
+        <p>{t('songInfo.none')}</p>
+      </div>
+    );
   const a = info.artistDetails;
   return (
-    <div className="flex flex-col gap-4 overflow-y-auto p-4">
-      <section>
-        <h3 className="font-display text-lg font-semibold">{info.title}</h3>
-        <dl className="mt-1">
+    <div className="flex h-full flex-col gap-4 overflow-y-auto p-5">
+      <section className="rounded-2xl border border-fg/[0.07] bg-fg/[0.03] p-4">
+        <h3 className="font-display text-lg font-bold">{info.title}</h3>
+        <dl className="mt-2">
           <Row label={t('songInfo.artist')} value={info.artist} />
           <Row label={t('songInfo.album')} value={info.album} />
           <Row label={t('songInfo.released')} value={info.released} />
@@ -70,9 +87,9 @@ export function SongInfoTab() {
         </dl>
       </section>
       {a && (
-        <section>
-          <h3 className="font-display text-lg font-semibold">{info.artist}</h3>
-          <dl className="mt-1">
+        <section className="rounded-2xl border border-fg/[0.07] bg-fg/[0.03] p-4">
+          <h3 className="font-display text-lg font-bold">{info.artist}</h3>
+          <dl className="mt-2">
             <Row label={t('songInfo.kind')} value={a.kind} />
             <Row label={t('songInfo.country')} value={a.country} />
             <Row label={t('songInfo.active')} value={a.active} />
@@ -81,20 +98,22 @@ export function SongInfoTab() {
           </dl>
         </section>
       )}
-      <ul className="flex flex-col gap-1">
-        {info.links.map((l) => (
-          <li key={l.url}>
-            <button
-              type="button"
-              className="text-sm text-accent underline-offset-2 hover:underline"
-              onClick={() => void openUrl(l.url)}
-            >
-              {l.label}
-            </button>
-          </li>
-        ))}
-      </ul>
-      <p className="text-xs text-fg-subtle">{t('songInfo.credit', { name: source.label })}</p>
+      {info.links.length > 0 && (
+        <ul className="flex flex-wrap gap-2 px-1">
+          {info.links.map((l) => (
+            <li key={l.url}>
+              <button
+                type="button"
+                className="rounded-full border border-fg/[0.09] bg-fg/[0.04] px-3 py-1 text-xs font-medium text-accent transition-colors hover:bg-fg/[0.08]"
+                onClick={() => void openUrl(l.url)}
+              >
+                {l.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="px-1 text-xs text-fg-subtle">{t('songInfo.credit', { name: source.label })}</p>
     </div>
   );
 }

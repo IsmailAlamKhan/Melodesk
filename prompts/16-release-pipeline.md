@@ -22,14 +22,14 @@ for macOS (universal) and Windows with an auto-update feed. Fully automatic afte
 1. `web` "Typecheck, lint, unit tests" (pnpm install `--frozen-lockfile`, typecheck, lint, i18n check,
    unit tests, features-removable).
 2. `e2e` "End-to-end tests (UI against a mocked Tauri backend)" (Playwright, traces on failure).
-3. `rust` "Clippy, rustfmt, Rust tests (macos-14 / windows-2022 / ubuntu-24.04)" using the pinned
+3. `rust` "Clippy, rustfmt, Rust tests (macos-15 / windows-2022 / ubuntu-24.04)" using the pinned
    toolchain; Linux installs the webview dependencies; runs `fmt:rust`, `clippy` (bare and with modules,
    `-D warnings`) and `test:rust`.
 
 **Release** (`.github/workflows/release.yml`, on push to `main`): job `release-please` (config
 `release-please-config.json`, type `node`, **extra-files** keep `apps/desktop/package.json`,
 `src-tauri/tauri.conf.json` and `Cargo.toml` versions in step) opens/updates the release PR; when it is
-merged a `build` matrix (macos-14 with `--target universal-apple-darwin`, windows-2022) runs
+merged a `build` matrix (macos-15 with `--target universal-apple-darwin`, windows-2022) runs
 `tauri-apps/tauri-action` (installs toolchain 1.99.1 with both macOS targets) and attaches to the GitHub
 release: `Melodesk_<v>_universal.dmg`, `Melodesk_universal.app.tar.gz(.sig)`, `Melodesk_<v>_x64-setup.exe(.sig)`,
 `Melodesk_<v>_x64_en-US.msi(.sig)`, `latest.json`. A `tag` dispatch input rebuilds a tag.

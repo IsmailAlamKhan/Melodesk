@@ -34,6 +34,7 @@ fn main() {
             "sync_write",
             "sync_stamp",
             "set_native_labels",
+            "system_accent",
             "local_scan",
             "local_read_file",
             "local_artwork",

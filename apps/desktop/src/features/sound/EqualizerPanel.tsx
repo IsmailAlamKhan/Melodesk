@@ -58,11 +58,7 @@ export function EqualizerPanel({ compact = false }: { compact?: boolean }) {
           prefs.update({ eqEnabled: v });
         }}
       />
-      <div
-        role="group"
-        aria-label={t('sound.presets')}
-        className={cn('flex flex-wrap gap-2', !prefs.eqEnabled && 'opacity-60')}
-      >
+      <div role="group" aria-label={t('sound.presets')} className="flex flex-wrap gap-2">
         {PRESETS.map((p) => (
           <button
             key={p.id}
@@ -82,12 +78,7 @@ export function EqualizerPanel({ compact = false }: { compact?: boolean }) {
           </button>
         ))}
       </div>
-      <div
-        className={cn(
-          'flex flex-col gap-2 rounded-2xl border border-border/50 bg-bg-elevated p-4',
-          !prefs.eqEnabled && 'opacity-60',
-        )}
-      >
+      <div className="flex flex-col gap-2 rounded-2xl border border-border/50 bg-bg-elevated p-4">
         <BandRow
           label={t('sound.preamp')}
           value={prefs.preampDb}

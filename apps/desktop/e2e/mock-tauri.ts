@@ -25,6 +25,7 @@ function innertubeResponse(
   endpoint: string,
   body: Record<string, unknown>,
   youtubeLyrics: boolean,
+  home = 'browse-home',
 ): unknown {
   const id = typeof body['browseId'] === 'string' ? body['browseId'] : '';
   switch (endpoint) {
@@ -52,7 +53,7 @@ function innertubeResponse(
       if (id.startsWith('MPRE')) return fixture('browse-album');
       if (id.startsWith('UC')) return fixture('browse-artist');
       if (id.startsWith('VL')) return fixture('browse-playlist');
-      return fixture('browse-home');
+      return fixture(home);
     case 'search':
       return fixture('search-daft-punk');
     case 'playlist/create':
@@ -107,6 +108,10 @@ export interface MockOptions {
   };
   /** A playlist file the picker offers (Import a playlist). */
   importFile?: { path: string; text: string };
+  /** The operating system's accent colour as `#rrggbb` (default: the system has none). */
+  systemAccent?: string;
+  /** The fixture served as the home feed (default `browse-home`). */
+  home?: string;
 }
 
 /** A song as the scan reports it (see `ScannedTrack` in src-tauri/src/local.rs). */
@@ -162,7 +167,7 @@ export async function installTauri(page: Page, opts: MockOptions = {}): Promise<
   // After the image stub, so it answers first for the app's own address.
   await serveBuiltApp(page);
   await page.exposeFunction('__nodeData', (endpoint: string, body: Record<string, unknown>) =>
-    innertubeResponse(endpoint, body, opts.youtubeLyrics ?? true),
+    innertubeResponse(endpoint, body, opts.youtubeLyrics ?? true, opts.home),
   );
   // The real index table, in the test process, so the library's SQL runs against a real SQLite.
   let lib: DatabaseSync | null = null;
@@ -220,6 +225,9 @@ export async function installTauri(page: Page, opts: MockOptions = {}): Promise<
   await page.addInitScript((modules) => {
     (window as unknown as Record<string, unknown>)['__nativeModules'] = modules;
   }, opts.nativeModules ?? null);
+  await page.addInitScript((accent) => {
+    (window as unknown as Record<string, unknown>)['__systemAccent'] = accent;
+  }, opts.systemAccent ?? null);
   await page.addInitScript(
     ([local, file, server, web, sync]) => {
       (window as unknown as Record<string, unknown>)['__localMock'] = local;
@@ -658,6 +666,8 @@ export async function installTauri(page: Page, opts: MockOptions = {}): Promise<
         }
         case 'native_modules':
           return w['__nativeModules'] ?? null;
+        case 'system_accent':
+          return w['__systemAccent'] ?? null;
         case 'plugin:http|fetch_cancel':
         case 'plugin:http|fetch_cancel_body':
         case 'plugin:app|version':

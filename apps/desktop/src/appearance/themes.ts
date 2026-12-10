@@ -3,6 +3,9 @@ import { ACCENT_PRESETS, parseHex, type AccentPresetId } from './color';
 import type { ContrastLevel } from './material';
 import { sanitize, type Accent, type AppearancePrefs, type ThemeMode } from './store';
 
+/** The part of the preferences that makes up a "look": what presets set and theme codes carry. */
+export type Look = Pick<AppearancePrefs, 'theme' | 'accent' | 'contrast' | 'variant'>;
+
 /** A ready-made look: a theme mode and an accent, chosen to go together. */
 export interface ThemePreset {
   id: string;
@@ -24,22 +27,19 @@ export const THEME_PRESETS: ThemePreset[] = [
 ];
 
 /** The preferences a preset sets (and nothing else: language, density and so on are left alone). */
-export function presetPrefs(
-  p: ThemePreset,
-): Pick<AppearancePrefs, 'theme' | 'accent' | 'contrast'> {
+export function presetPrefs(p: ThemePreset): Look {
   return {
     theme: p.theme,
     accent: { kind: 'custom', hex: p.accent },
     contrast: p.contrast ?? 'standard',
+    variant: 'auto',
   };
 }
 
 /** Whether the current look is this preset. */
-export function isPreset(
-  p: ThemePreset,
-  prefs: Pick<AppearancePrefs, 'theme' | 'accent' | 'contrast'>,
-): boolean {
+export function isPreset(p: ThemePreset, prefs: Look): boolean {
   return (
+    prefs.variant === 'auto' &&
     prefs.theme === p.theme &&
     prefs.contrast === (p.contrast ?? 'standard') &&
     prefs.accent.kind === 'custom' &&
@@ -52,8 +52,12 @@ const PREFIX = 'melodesk-theme:1:';
 interface Shared {
   t: string;
   c: string;
-  /** `art`, a preset accent's id, or `#rrggbb`. */
+  /** `art`, `system`, a preset accent's id, or `#rrggbb`. */
   a: string;
+  /** Which cover colour, when `a` is `art` and it is not the first. */
+  p?: number;
+  /** The scheme style, when it is not automatic. */
+  v?: string;
 }
 
 const b64 = (text: string): string =>
@@ -69,19 +73,21 @@ const unb64 = (code: string): string => {
 };
 
 function accentCode(a: Accent): string {
-  return a.kind === 'art' ? 'art' : a.kind === 'preset' ? a.id : a.hex.toLowerCase();
+  if (a.kind === 'preset') return a.id;
+  if (a.kind === 'custom') return a.hex.toLowerCase();
+  return a.kind;
 }
 
 /** A short text that carries a look from one machine to another. */
-export function encodeTheme(prefs: Pick<AppearancePrefs, 'theme' | 'accent' | 'contrast'>): string {
+export function encodeTheme(prefs: Look): string {
   const shared: Shared = { t: prefs.theme, c: prefs.contrast, a: accentCode(prefs.accent) };
+  if (prefs.accent.kind === 'art' && prefs.accent.pick) shared.p = prefs.accent.pick;
+  if (prefs.variant !== 'auto') shared.v = prefs.variant;
   return PREFIX + b64(JSON.stringify(shared));
 }
 
 /** The look in a theme code, or null if it is not one (or not a valid one). */
-export function decodeTheme(
-  code: string,
-): Pick<AppearancePrefs, 'theme' | 'accent' | 'contrast'> | null {
+export function decodeTheme(code: string): Look | null {
   const text = code.trim();
   if (!text.startsWith(PREFIX)) return null;
   let shared: Partial<Shared>;
@@ -92,7 +98,8 @@ export function decodeTheme(
   }
   const a = shared.a ?? '';
   let accent: Accent | null = null;
-  if (a === 'art') accent = { kind: 'art' };
+  if (a === 'art') accent = { kind: 'art', ...(shared.p ? { pick: shared.p } : {}) };
+  else if (a === 'system') accent = { kind: 'system' };
   else if (ACCENT_PRESETS.some((p) => p.id === a))
     accent = { kind: 'preset', id: a as AccentPresetId };
   else if (/^#[0-9a-f]{6}$/iu.test(a) && parseHex(a)) accent = { kind: 'custom', hex: a };
@@ -100,6 +107,11 @@ export function decodeTheme(
   const contrasts = ['standard', 'medium', 'high'];
   if (!accent || !themes.includes(shared.t ?? '') || !contrasts.includes(shared.c ?? ''))
     return null;
-  const clean = sanitize({ theme: shared.t, contrast: shared.c, accent });
-  return { theme: clean.theme, accent: clean.accent, contrast: clean.contrast };
+  const clean = sanitize({ theme: shared.t, contrast: shared.c, accent, variant: shared.v });
+  return {
+    theme: clean.theme,
+    accent: clean.accent,
+    contrast: clean.contrast,
+    variant: clean.variant,
+  };
 }

@@ -8,7 +8,7 @@ const LRCLIB = {
 };
 
 async function openKaraoke(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Now playing', exact: true }).click();
+  await page.getByRole('button', { name: 'Open now playing' }).click();
   await page.getByRole('button', { name: 'Karaoke mode' }).first().click();
   await expect(page.getByRole('region', { name: 'Karaoke' })).toBeVisible();
 }
@@ -115,4 +115,21 @@ test('following the lyrics never slides the full-screen view sideways', async ({
     .getByRole('region', { name: /now playing/iu })
     .evaluate((el) => el.scrollLeft);
   expect(scrolled).toBe(0);
+});
+
+// The blurred cover behind the words is larger than the view. When the view could be scrolled,
+// switching to timed lyrics slid it sideways and pushed the header out of sight.
+test('the view stays put when the timed lyrics arrive', async ({ page }) => {
+  await installTauri(page, { lrclib: LRCLIB });
+  await page.goto('/');
+  await startPlayback(page, {
+    positionS: 13,
+    track: { ...TRACK, artworkUrl: 'https://i.ytimg.com/vi/sample/hq720.jpg' },
+  });
+  await openKaraoke(page);
+  const karaoke = page.getByRole('region', { name: 'Karaoke' });
+  await karaoke.getByRole('button', { name: /Get timed lyrics from LRCLIB/u }).click();
+  await expect(karaoke.getByText('I must have called a thousand times')).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(await karaoke.evaluate((el) => [el.scrollLeft, el.scrollTop])).toEqual([0, 0]);
 });

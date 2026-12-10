@@ -1,5 +1,5 @@
 import type { Rgb } from './color';
-import { colorVars, seedFor, type ThemeName, type Vars } from './material';
+import { colorVars, seedFor, type SchemeVariant, type ThemeName, type Vars } from './material';
 import type { AppearancePrefs } from './store';
 
 export type ResolvedTheme = ThemeName;
@@ -29,9 +29,34 @@ export function resolveDirection(
 /** Key under which the last non-default scheme is cached for the early-load script. */
 export const VARS_CACHE_KEY = 'melodesk.theme-vars';
 
-/** The Material scheme variables for the user's accent (or the album art) in this theme. */
-export function schemeVars(prefs: AppearancePrefs, theme: ResolvedTheme, artRgb: Rgb | null): Vars {
-  return colorVars(seedFor(prefs.accent, artRgb), theme, prefs.contrast);
+/** The scheme style in effect: the user's choice, or the one that suits the colour source. */
+export function resolveVariant(prefs: AppearancePrefs, artRgb: Rgb | null): SchemeVariant {
+  if (prefs.variant !== 'auto') return prefs.variant;
+  return prefs.accent.kind === 'art' && artRgb ? 'content' : 'expressive';
+}
+
+/** The cover colour the user chose (the strongest by default), or null without artwork colours. */
+export function pickArtColor(
+  accent: AppearancePrefs['accent'],
+  colors: readonly Rgb[],
+): Rgb | null {
+  const pick = accent.kind === 'art' ? (accent.pick ?? 0) : 0;
+  return colors[Math.min(pick, colors.length - 1)] ?? null;
+}
+
+/** The Material scheme variables for the user's colour source in this theme. */
+export function schemeVars(
+  prefs: AppearancePrefs,
+  theme: ResolvedTheme,
+  artRgb: Rgb | null,
+  systemHex: string | null = null,
+): Vars {
+  return colorVars(
+    seedFor(prefs.accent, artRgb, systemHex),
+    theme,
+    prefs.contrast,
+    resolveVariant(prefs, artRgb),
+  );
 }
 
 /** Write the resolved appearance onto <html>. */
@@ -40,6 +65,7 @@ export function applyToDocument(opts: {
   density: AppearancePrefs['density'];
   dir: 'ltr' | 'rtl';
   lang: string;
+  reduceEffects: boolean;
   vars: Vars;
 }): void {
   const root = document.documentElement;
@@ -47,6 +73,7 @@ export function applyToDocument(opts: {
   root.dataset['density'] = opts.density;
   root.dir = opts.dir;
   root.lang = opts.lang;
+  root.dataset['effects'] = opts.reduceEffects ? 'reduced' : 'full';
   for (const [name, value] of Object.entries(opts.vars)) root.style.setProperty(name, value);
 }
 

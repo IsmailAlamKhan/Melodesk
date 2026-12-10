@@ -7,13 +7,28 @@ export type ThemeMode = 'system' | 'light' | 'dark' | 'amoled';
 export type Density = 'compact' | 'comfortable' | 'spacious';
 export type Direction = 'auto' | 'ltr' | 'rtl';
 export type Accent =
-  { kind: 'preset'; id: AccentPresetId } | { kind: 'custom'; hex: string } | { kind: 'art' };
+  | { kind: 'preset'; id: AccentPresetId }
+  | { kind: 'custom'; hex: string }
+  /** From the playing song's cover; `pick` chooses which of its strongest colours. */
+  | { kind: 'art'; pick?: number }
+  /** The operating system's accent colour (on Android, the wallpaper colour). */
+  | { kind: 'system' };
+
+/** `auto` follows the colour source: Content for artwork, Expressive otherwise. */
+export type StyleChoice = 'auto' | 'expressive' | 'tonalSpot' | 'vibrant' | 'content';
+
+/** How many of a cover's colours can be chosen from. */
+export const ART_PICKS = 4;
 
 export interface AppearancePrefs {
   theme: ThemeMode;
   /** Material contrast level for text and controls. */
   contrast: ContrastLevel;
   accent: Accent;
+  /** The Material scheme style. */
+  variant: StyleChoice;
+  /** Solid surfaces instead of blurred glass, and no moving backdrop. */
+  reduceEffects: boolean;
   density: Density;
   /** Text direction: follow the language, or force one. */
   direction: Direction;
@@ -23,10 +38,18 @@ export interface AppearancePrefs {
   pageColors: boolean;
 }
 
+/** Blur is slow in WebKitGTK, so Linux starts with solid surfaces. */
+const slowBlur =
+  typeof navigator !== 'undefined' &&
+  navigator.userAgent.includes('Linux') &&
+  !navigator.userAgent.includes('Android');
+
 export const DEFAULT_APPEARANCE: AppearancePrefs = {
   theme: 'system',
   contrast: 'standard',
-  accent: { kind: 'preset', id: 'purple' },
+  accent: { kind: 'art' },
+  variant: 'auto',
+  reduceEffects: slowBlur,
   density: 'comfortable',
   direction: 'auto',
   language: 'system',
@@ -43,7 +66,13 @@ export function sanitize(raw: unknown): AppearancePrefs {
     typeof v === 'string' && (allowed as readonly string[]).includes(v) ? (v as T) : fallback;
   const a = o['accent'] as Record<string, unknown> | undefined;
   let accent: Accent = DEFAULT_APPEARANCE.accent;
-  if (a?.['kind'] === 'art') accent = { kind: 'art' };
+  if (a?.['kind'] === 'art') {
+    const pick = a['pick'];
+    accent =
+      typeof pick === 'number' && Number.isInteger(pick) && pick > 0 && pick < ART_PICKS
+        ? { kind: 'art', pick }
+        : { kind: 'art' };
+  } else if (a?.['kind'] === 'system') accent = { kind: 'system' };
   else if (
     a?.['kind'] === 'custom' &&
     typeof a['hex'] === 'string' &&
@@ -56,6 +85,11 @@ export function sanitize(raw: unknown): AppearancePrefs {
     theme: pick(o['theme'], ['system', 'light', 'dark', 'amoled'], 'system'),
     contrast: pick(o['contrast'], ['standard', 'medium', 'high'], 'standard'),
     accent,
+    variant: pick(o['variant'], ['auto', 'expressive', 'tonalSpot', 'vibrant', 'content'], 'auto'),
+    reduceEffects:
+      typeof o['reduceEffects'] === 'boolean'
+        ? o['reduceEffects']
+        : DEFAULT_APPEARANCE.reduceEffects,
     density: pick(o['density'], ['compact', 'comfortable', 'spacious'], 'comfortable'),
     direction: pick(o['direction'], ['auto', 'ltr', 'rtl'], 'auto'),
     language:
@@ -79,6 +113,8 @@ function snapshot(s: AppearancePrefs): AppearancePrefs {
     theme: s.theme,
     contrast: s.contrast,
     accent: s.accent,
+    variant: s.variant,
+    reduceEffects: s.reduceEffects,
     density: s.density,
     direction: s.direction,
     language: s.language,
