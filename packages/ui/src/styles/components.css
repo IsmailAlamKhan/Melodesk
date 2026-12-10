@@ -1,0 +1,148 @@
+/* Styles the components need that utilities cannot say: the wave seek bar and Liquid Glass. */
+
+/* ---- Wave seek bar (WaveSlider) ---- */
+.wave-run {
+  position: absolute;
+  top: calc(50% - 6px);
+  left: 0;
+  width: calc(100% + 24px);
+  height: 12px;
+  background: var(--color-accent);
+  /* One period of a wave, repeated; the colour comes from the background, so it follows the theme. */
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M-12 6Q-6 0 0 6T12 6T24 6T36 6' fill='none' stroke='black' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
+  mask-repeat: repeat-x;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M-12 6Q-6 0 0 6T12 6T24 6T36 6' fill='none' stroke='black' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: repeat-x;
+  animation: wave-travel 1.2s linear infinite paused;
+}
+@keyframes wave-travel {
+  to {
+    transform: translateX(-24px);
+  }
+}
+.wave-amp {
+  opacity: 0;
+  transform: scaleY(0.2);
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    transform var(--duration-slow) var(--ease-spring);
+}
+.wave-flat {
+  transition: opacity var(--duration-slow) var(--ease-out);
+}
+[data-wave='moving'] .wave-amp {
+  opacity: 1;
+  transform: none;
+}
+[data-wave='moving'] .wave-flat {
+  opacity: 0;
+}
+[data-wave='moving'] .wave-run {
+  animation-play-state: running;
+}
+.wave-bubble {
+  translate: -50% 0;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    scale var(--duration-slow) var(--ease-spring);
+}
+:root[data-window-hidden] .wave-run {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wave-amp {
+    display: none;
+  }
+  [data-wave='moving'] .wave-flat {
+    opacity: 1;
+  }
+}
+
+/* ---- Liquid Glass ---- */
+/* A tinted pane over whatever is behind it: the surface colour keeps text readable, the blur and
+   saturation carry the colours through, and a bright inner edge reads as the rim of the glass. */
+@utility glass {
+  background-color: color-mix(in srgb, var(--color-surface-container) 62%, transparent);
+  background-image: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--color-on-surface) 11%, transparent),
+    color-mix(in srgb, var(--color-on-surface) 2%, transparent) 55%,
+    color-mix(in srgb, var(--color-on-surface) 6%, transparent)
+  );
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0.5px color-mix(in srgb, #fff 28%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-on-surface) 9%, transparent),
+    0 18px 40px -22px rgb(0 0 0 / 0.55);
+}
+:root[data-theme='light'] .glass {
+  background-color: color-mix(in srgb, var(--color-surface-container-lowest) 66%, transparent);
+  background-image: none;
+  box-shadow:
+    inset 0 1px 0.5px #fff,
+    inset 0 0 0 1px color-mix(in srgb, #fff 70%, transparent),
+    0 16px 36px -24px color-mix(in srgb, var(--color-on-surface) 55%, transparent);
+}
+/* Solid surfaces: asked for, or where blur is slow. */
+:root[data-effects='reduced'] .glass {
+  background-color: var(--color-surface-container);
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ---- The shell's backdrop (AppBackdrop) ---- */
+.app-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--color-surface);
+}
+.app-backdrop > span {
+  position: absolute;
+  width: 75vmax;
+  height: 75vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--blob), transparent);
+  /* Eight steps a second: slow drift needs no more, and the glass above re-blurs on each one. */
+  animation: blob-drift 46s steps(368) infinite alternate paused;
+}
+.app-backdrop > span:nth-child(1) {
+  --blob: var(--color-blob-1);
+  top: -35vmax;
+  left: -18vmax;
+}
+.app-backdrop > span:nth-child(2) {
+  --blob: var(--color-blob-2);
+  top: -20vmax;
+  right: -30vmax;
+  animation-duration: 58s;
+  animation-delay: -21s;
+}
+.app-backdrop > span:nth-child(3) {
+  --blob: var(--color-blob-3);
+  bottom: -40vmax;
+  left: 20vw;
+  animation-duration: 70s;
+  animation-delay: -37s;
+}
+@keyframes blob-drift {
+  to {
+    transform: translate3d(12vmax, 8vmax, 0) scale(1.18);
+  }
+}
+.app-backdrop[data-playing] > span {
+  animation-play-state: running;
+}
+:root[data-window-hidden] .app-backdrop > span,
+:root[data-effects='reduced'] .app-backdrop > span {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-backdrop > span {
+    animation: none;
+  }
+}

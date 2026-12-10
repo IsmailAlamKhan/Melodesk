@@ -47,6 +47,16 @@ export function AppearanceEffects({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
+  // Lets the styles stop moving things while nobody can see them.
+  useEffect(() => {
+    const mark = (): void => {
+      document.documentElement.toggleAttribute('data-window-hidden', document.hidden);
+    };
+    mark();
+    document.addEventListener('visibilitychange', mark);
+    return () => document.removeEventListener('visibilitychange', mark);
+  }, []);
+
   // The tray and the macOS Playback menu are native, so they get their text from here.
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('window') !== null) return;

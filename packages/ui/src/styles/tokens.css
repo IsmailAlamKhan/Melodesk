@@ -309,9 +309,11 @@
   --font-sans:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI',
     system-ui, sans-serif;
+  /* Headings: bundled Roboto Flex, set wide, as Material 3 Expressive's display type. */
   --font-display:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI',
-    system-ui, sans-serif;
+    'Roboto Flex', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display',
+    'Segoe UI', system-ui, sans-serif;
+  --font-display--font-variation-settings: 'wdth' 118;
 
   /* material:dark:start */
   --color-accent: #e1cbff;
