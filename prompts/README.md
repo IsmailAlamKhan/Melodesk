@@ -41,6 +41,7 @@ following them; where a prompt and the code disagree, that is a bug in one of th
 | 17  | [testing](17-testing.md)                                     | Test layers, mocks, what CI is the authority for                             |
 | 90  | [gotchas](90-gotchas.md)                                     | Mistakes and surprises already hit                                           |
 | 91  | [status](91-status.md)                                       | What is built, what is untested, what is open                                |
+| 98  | [planned: Rail + Dock shell, Material You](98-planned-hybrid-shell-and-material-you.md) | The redesign: rail, dock, Home bento, phone player, theming; planned, not built |
 | 99  | [planned: playback sync](99-planned-playback-sync.md)        | The next feature, fully planned, not built                                   |
 
 ## Prompt format

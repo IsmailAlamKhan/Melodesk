@@ -13,3 +13,6 @@ apps/desktop/src-tauri/gen/schemas/
 
 # Vercel project link (made by `vercel deploy`)
 .vercel
+
+# Playwright MCP screenshots and snapshots
+.playwright-mcp/
