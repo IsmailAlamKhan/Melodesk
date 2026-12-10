@@ -119,6 +119,7 @@ Smallest risk, useful on its own, and the rest of the redesign builds on it.
    A menu button expands the rail into the full 248 px list (Material's "expanded navigation rail") for
    people who want all their playlists; the state is remembered. `BottomNav` keeps the "More" overflow
    logic for phones.
+
 2. **Top bar:** back/forward and the `topBar.center` search field stay, now as glass pills floating over the
    page instead of a bar.
 3. **Dock** (replaces the desktop `PlayerBar`): a floating glass pill centred under the page, about 800 px
@@ -132,6 +133,7 @@ Smallest risk, useful on its own, and the rest of the redesign builds on it.
 
    While an ad plays, the seek area shows "Ad · Skip ad". Pages get bottom padding so the dock never hides
    the last row.
+
 4. **Now Playing in the shell:** the `now-playing` overlay renders over the page area only (the rail
    stays visible and usable). The dock animates wider and taller (shared layout animation) and gains
    shuffle, repeat, volume, like and video. The view itself keeps its features (`nowPlaying.side` tabs:
@@ -142,6 +144,7 @@ Smallest risk, useful on its own, and the rest of the redesign builds on it.
    - tabs as a segmented button.
 
    Escape or the chevron closes it.
+
 5. **Right panels** (queue, lyrics, EQ…) become glass cards on the right; same `panels` contribution.
 6. Window size classes stay: `rail` (600 px) and `wide` (840 px). Below `wide` the dock drops the times and
    the "⋯" items move into Now Playing.
@@ -176,6 +179,7 @@ Smallest risk, useful on its own, and the rest of the redesign builds on it.
    - a bottom glass card with the wave seek bar and shuffle, previous, play, next and queue.
 
    The nav bar and mini card slide away while it is open.
+
 4. Safe areas: the existing `topbar-inset` and `panel-inset` handling, plus the bottom gesture inset for the
    nav bar on Android.
 
@@ -197,15 +201,15 @@ Smallest risk, useful on its own, and the rest of the redesign builds on it.
 
 ### Order and size (rough)
 
-| Phase | What                                  | Size   | Shippable alone                    |
-| ----- | ------------------------------------- | ------ | ---------------------------------- |
-| 0     | Commit the current work               | done   | —                                  |
+| Phase | What                                  | Size   | Shippable alone                     |
+| ----- | ------------------------------------- | ------ | ----------------------------------- |
+| 0     | Commit the current work               | done   | —                                   |
 | 1     | Material You engine + Appearance page | medium | built first, released with the rest |
-| 2     | Glass, shapes, wave, type             | medium | partly (the wave seek bar)         |
-| 3     | Desktop rail, dock, NP in the shell   | large  | yes                                |
-| 4     | Home bento                            | medium | yes                                |
-| 5     | Phone nav bar, mini card, NP          | medium | yes                                |
-| 6     | Performance, a11y, docs, release      | small  | —                                  |
+| 2     | Glass, shapes, wave, type             | medium | partly (the wave seek bar)          |
+| 3     | Desktop rail, dock, NP in the shell   | large  | yes                                 |
+| 4     | Home bento                            | medium | yes                                 |
+| 5     | Phone nav bar, mini card, NP          | medium | yes                                 |
+| 6     | Performance, a11y, docs, release      | small  | —                                   |
 
 Everything goes out in **one release** at the end (owner's decision), so desktop and phone never look like
 two different apps.

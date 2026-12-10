@@ -9,3 +9,5 @@ apps/desktop/src-tauri/icons
 # Rewritten by release-please on every release PR, in its own formatting
 CHANGELOG.md
 apps/desktop/src-tauri/tauri.conf.json
+# Design mockups are throwaway reference pages
+prompts/design/
