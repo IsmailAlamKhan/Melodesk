@@ -18,6 +18,9 @@ Things already hit once. Read before touching the area named.
   `setState` in an effect, `import()` types, `type` where `interface` is expected, `[...string]`,
   `??` vs ternary, `init?.body` stringification. Run `eslint` on touched files before pushing.
 
+- GitHub retires runner images: `macos-14` stopped being offered and its jobs failed with "The
+  configuration … is not supported" (no log). Both workflows name the image.
+
 ## Interface
 
 - `cn` from `@melodesk/ui` is only `clsx`: a class passed in does **not** override a component's own colour
