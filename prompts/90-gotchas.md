@@ -21,6 +21,14 @@ Things already hit once. Read before touching the area named.
 - GitHub retires runner images: `macos-14` stopped being offered and its jobs failed with "The
   configuration … is not supported" (no log). Both workflows name the image.
 
+## End-to-end tests
+
+- The router changes page in a React transition, so right after a click the old page is still there. Wait
+  for the new one (`aria-current`, a heading) before `fill`: a settings test typed into the previous
+  page's field of the same name one run in four.
+- CI runs Linux and the platform comes from the user agent: wording that differs by system fails only
+  there.
+
 ## Interface
 
 - `cn` from `@melodesk/ui` is only `clsx`: a class passed in does **not** override a component's own colour

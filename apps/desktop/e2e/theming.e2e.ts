@@ -51,7 +51,8 @@ test('a picked colour, a style and a mode each change the scheme', async ({ page
 test('the system colour is offered when there is one, and used', async ({ page }) => {
   await openAppearance(page, { systemAccent: '#f7821b' });
   await expectColourChange(page, () => page.getByRole('radio', { name: 'System' }).click());
-  await expect(page.getByText('The accent color chosen in System Settings')).toBeVisible();
+  // The wording names where the colour is set, which differs by system.
+  await expect(page.getByText(/^The accent color (chosen in|of your desktop)/u)).toBeVisible();
 });
 
 test('without a system colour the choice is not offered, and it says why', async ({ page }) => {
