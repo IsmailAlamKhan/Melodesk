@@ -2889,7 +2889,7 @@ dependencies = [
 
 [[package]]
 name = "melodesk"
-version = "0.13.1"
+version = "0.13.3"
 dependencies = [
  "anyhow",
  "discord-rich-presence",

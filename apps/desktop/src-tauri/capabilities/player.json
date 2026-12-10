@@ -3,6 +3,7 @@
   "identifier": "player",
   "description": "The music.youtube.com webview. Untrusted: it may only push bridge events to the UI.",
   "windows": ["player"],
+  "platforms": ["linux", "macOS", "windows"],
   "remote": {
     "urls": ["https://music.youtube.com/*"]
   },
