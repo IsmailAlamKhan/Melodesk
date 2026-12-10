@@ -62,6 +62,10 @@ with glass surfaces over a backdrop of the scheme's colours.
   romanization, translation (MyMemory, asks first), timing offset, "look up another song" box, per-line
   actions (explain with the local AI, copy, copy as picture), a live "where it is looking" progress list,
   and lyrics/AI explanations **kept on this computer** (survive leaving the page and restarts).
+- **Fetched ahead:** `lyrics` and `song-info` each mount an invisible `prefetch` overlay that runs the
+  same query as the view once a song has played for 1.5 s (`player/useSettledSong.ts`; not during ads),
+  so the tab is ready when opened. Opt-in sources stay opt-in; with translation on, lines are
+  translated ahead too. Check: e2e `prefetch`.
 - **Karaoke** (`karaoke`, depends on lyrics): full-screen sing-along, word fill timed by spreading each
   line over its words.
 - **Mini player** (`mini-player`, scope all): always-on-top window (`?window=mini`), compact or artwork
@@ -82,7 +86,7 @@ with glass surfaces over a backdrop of the scheme's colours.
   Now Playing card), `seek` (dragging the wave in the dock and along the mini card sends one `seek`; flat
   while paused), `effects` (blur and motion, Reduce effects, Reduce motion, the bundled font),
   `now-playing`, `lyrics-cache`, `lyrics-explain`, `lyrics-progress`, `lyrics-lookup`,
-  `lyrics-sources`, `karaoke`, `stats`, `visualizer`, `volume`, `keyboard`, `shortcuts`, `marquee`,
+  `lyrics-sources`, `prefetch`, `karaoke`, `stats`, `visualizer`, `volume`, `keyboard`, `shortcuts`, `marquee`,
   `tooltips`, `context-menu`, `a11y`, `skip-ad`, `video`.
 - Volume slider moves volume; "Play next" does not start the song; "Continue listening" starts the
   correct song (all were bugs fixed once).

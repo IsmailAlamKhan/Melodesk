@@ -102,6 +102,8 @@ export function useTrackLyrics(): TrackLyrics {
     staleTime: (query) => (hasLyrics(query.state.data) ? 1000 * 60 * 60 * 24 : 1000 * 60 * 10),
     queryFn: async () => {
       const id = videoId ?? '';
+      // The song this lookup is for: the listener may skip on while it is still running.
+      const asked = usePlayerStore.getState().track;
       lyricsProgress.begin(id);
       const youtube = { id: 'youtube', label: 'YouTube Music' } as const;
       lyricsProgress.step(id, { ...youtube, state: 'running' });
@@ -114,8 +116,9 @@ export function useTrackLyrics(): TrackLyrics {
       });
       if (own.synced) return { ...own, origin: 'youtube' as const };
       // YouTube's web lyrics are usually untimed. If LRCLIB is on, prefer its timed lyrics.
-      const t = usePlayerStore.getState().track;
-      const st = usePlayerStore.getState().state;
+      const now = usePlayerStore.getState();
+      const current = now.track?.videoId === videoId;
+      const t = current ? now.track : asked?.videoId === videoId ? asked : null;
       const plugin =
         t?.videoId && sources.some((s) => s.isActive())
           ? await fromSources(sources, {
@@ -124,7 +127,7 @@ export function useTrackLyrics(): TrackLyrics {
               artist: t.artist,
               album: t.album,
               artworkUrl: t.artworkUrl,
-              durationSeconds: st?.duration ?? null,
+              durationSeconds: current ? (now.state?.duration ?? null) : null,
             })
           : null;
       if (plugin?.synced)

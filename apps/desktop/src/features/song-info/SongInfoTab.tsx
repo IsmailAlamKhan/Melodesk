@@ -1,8 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
 import { openUrl } from '@tauri-apps/plugin-opener';
-import { infoSources, useSourceActive } from '../../core';
 import { useT } from '../../i18n/index';
-import { usePlayerStore } from '../../player/store';
+import { useSongInfo } from './useSongInfo';
 
 function Row({ label, value }: { label: string; value: string | null | undefined }) {
   if (!value) return null;
@@ -17,26 +15,7 @@ function Row({ label, value }: { label: string; value: string | null | undefined
 /** Facts about the playing song and its artist, from an open database, once the user allows it. */
 export function SongInfoTab() {
   const t = useT();
-  const track = usePlayerStore((s) => s.track);
-  const source = infoSources.useAll()[0];
-  const on = useSourceActive(source);
-  const key = track ? `${track.videoId ?? ''}|${track.title}|${track.artist}` : '';
-  const q = useQuery({
-    queryKey: ['song-info', key],
-    enabled: on && !!track && !!source,
-    staleTime: Infinity,
-    queryFn: () =>
-      track && source
-        ? source.songInfo({
-            videoId: track.videoId ?? '',
-            title: track.title,
-            artist: track.artist,
-            album: track.album,
-            artworkUrl: track.artworkUrl,
-            durationSeconds: null,
-          })
-        : null,
-  });
+  const { track, source, on, query: q } = useSongInfo();
   if (!track)
     return (
       <div className="flex h-full items-center justify-center p-6 text-center text-sm text-fg-muted">
