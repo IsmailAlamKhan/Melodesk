@@ -69,7 +69,7 @@ export function ItemCard({ item, width }: { item: Item; width?: number }) {
                   e.stopPropagation();
                   void playItem(item);
                 }}
-                className="absolute end-2.5 bottom-2.5 flex size-11 translate-y-2 items-center justify-center rounded-full bg-accent text-accent-fg opacity-0 shadow-[0_10px_24px_-4px_var(--color-accent)] transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 hover:scale-105 focus-visible:translate-y-0 focus-visible:opacity-100"
+                className="absolute end-2.5 bottom-2.5 flex size-11 translate-y-2 items-center justify-center rounded-full bg-accent text-accent-fg opacity-0 shadow-[0_10px_24px_-4px_var(--color-accent)] transition duration-200 group-hover:translate-y-0 group-hover:opacity-100 hover:scale-105 focus-visible:translate-y-0 focus-visible:opacity-100"
               >
                 <Play className="size-5 translate-x-px" />
               </button>
@@ -131,7 +131,7 @@ function CategoryTile({ item }: { item: Extract<Item, { kind: 'category' }> }) {
       onClick={() => {
         if (route) void navigate(route);
       }}
-      className="relative flex h-13 w-44 shrink-0 items-center gap-3 overflow-hidden rounded-2xl border border-fg/[0.08] px-3.5 text-start text-sm font-semibold text-fg shadow-xs transition-all hover:-translate-y-0.5 hover:border-fg/[0.16] hover:shadow-md focus-visible:outline-2 focus-visible:outline-accent"
+      className="relative flex h-13 w-44 shrink-0 items-center gap-3 overflow-hidden rounded-2xl border border-fg/[0.08] px-3.5 text-start text-sm font-semibold text-fg shadow-xs transition hover:-translate-y-0.5 hover:border-fg/[0.16] hover:shadow-md focus-visible:outline-2 focus-visible:outline-accent"
       style={{
         backgroundImage: `linear-gradient(135deg, color-mix(in srgb, ${color} 22%, var(--color-surface-container-low)), var(--color-surface-container-low) 75%)`,
       }}

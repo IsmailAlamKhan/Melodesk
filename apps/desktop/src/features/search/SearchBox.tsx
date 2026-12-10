@@ -110,7 +110,7 @@ export function SearchBox() {
 
   return (
     <div className="relative w-full max-w-xl min-w-0">
-      <div className="flex h-10 items-center gap-2 rounded-full border border-fg/[0.09] bg-surface-container/85 px-3 shadow-xs transition-all focus-within:border-accent/80 focus-within:bg-surface-container-high focus-within:ring-2 focus-within:ring-accent/25 md:px-4">
+      <div className="flex h-10 items-center gap-2 rounded-full border border-fg/[0.09] bg-surface-container/85 px-3 shadow-xs transition focus-within:border-accent/80 focus-within:bg-surface-container-high focus-within:ring-2 focus-within:ring-accent/25 md:px-4">
         <Search className="size-4 shrink-0 text-fg-subtle" />
         <input
           dir="auto"

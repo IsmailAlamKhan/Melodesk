@@ -122,7 +122,7 @@ function Countdown({ progress, label }: { progress: number; label: string }) {
       {[0, 1, 2].map((i) => (
         <span
           key={i}
-          className="size-5 rounded-full bg-[var(--np-accent)] transition-all duration-500"
+          className="size-5 rounded-full bg-[var(--np-accent)] transition duration-500"
           style={{
             transform: progress < (3 - i) / 3 ? 'scale(1)' : 'scale(0.25)',
             opacity: progress < (3 - i) / 3 ? 1 : 0.3,

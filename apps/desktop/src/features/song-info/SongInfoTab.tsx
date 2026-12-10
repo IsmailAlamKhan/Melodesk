@@ -54,7 +54,7 @@ export function SongInfoTab() {
             onClick={() => {
               source.activate();
             }}
-            className="h-9 self-start rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg shadow-[0_6px_18px_-6px_var(--color-accent)] transition-all hover:brightness-110"
+            className="h-9 self-start rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg shadow-[0_6px_18px_-6px_var(--color-accent)] transition hover:brightness-110"
           >
             {t('songInfo.enable', { name: source.label })}
           </button>

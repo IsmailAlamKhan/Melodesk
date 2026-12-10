@@ -246,7 +246,7 @@ export function LyricsPanel({ large = false }: { large?: boolean } = {}) {
                         })
                       }
                       className={cn(
-                        'w-full rounded-2xl text-start transition-all duration-300 ease-out',
+                        'w-full rounded-2xl text-start transition duration-300 ease-out',
                         isActive
                           ? 'relative bg-fg/[0.06] px-4 py-3 text-fg ring-1 ring-fg/[0.08] shadow-[0_14px_34px_-18px_color-mix(in_oklch,var(--color-accent)_55%,transparent)] before:absolute before:inset-y-3 before:start-0 before:w-1 before:rounded-full before:bg-accent before:shadow-[0_0_12px_var(--color-accent)]'
                           : cn(
@@ -347,7 +347,7 @@ export function TimedBanner() {
       <button
         type="button"
         onClick={() => source.activate()}
-        className="h-8 shrink-0 rounded-full bg-accent px-4 text-xs font-semibold text-accent-fg shadow-[0_6px_18px_-6px_var(--color-accent)] transition-all hover:brightness-110"
+        className="h-8 shrink-0 rounded-full bg-accent px-4 text-xs font-semibold text-accent-fg shadow-[0_6px_18px_-6px_var(--color-accent)] transition hover:brightness-110"
       >
         {t('lyrics.getTimed')}
       </button>

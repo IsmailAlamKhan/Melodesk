@@ -23,7 +23,7 @@ export function ChipBar({
             aria-selected={active}
             onClick={() => onSelect(active ? null : c)}
             className={cn(
-              'h-9 shrink-0 rounded-full px-4 text-xs font-semibold transition-all duration-(--duration-fast)',
+              'h-9 shrink-0 rounded-full px-4 text-xs font-semibold transition duration-(--duration-fast)',
               active
                 ? 'border border-transparent bg-accent text-accent-fg shadow-[0_6px_16px_-6px_var(--color-accent)]'
                 : 'border border-fg/[0.09] bg-surface-container/85 text-fg hover:border-fg/[0.16] hover:bg-surface-container-high',
