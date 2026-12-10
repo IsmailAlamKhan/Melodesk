@@ -6,6 +6,7 @@ import { playItem, routeForEndpoint } from '../../player/actions';
 import { useAppearance } from '../../appearance/store';
 import { useT } from '../../i18n';
 import { Artwork } from './Artwork';
+import { coverShape } from './coverShape';
 import { ItemContextMenu, ItemMenuButton } from './ItemMenu';
 
 /** Square/round tile for carousels and grids. */
@@ -23,6 +24,7 @@ export function ItemCard({ item, width }: { item: Item; width?: number }) {
     item.endpoint?.type === 'watchPlaylist';
   const isVideo = item.kind === 'video';
   const round = item.kind === 'artist';
+  const shape = coverShape(item.kind);
   const open = (): void => {
     if (route) void navigate(route);
     else void playItem(item);
@@ -38,26 +40,26 @@ export function ItemCard({ item, width }: { item: Item; width?: number }) {
         onKeyDown={(e) => {
           if (e.key === 'Enter') open();
         }}
-        className="group bento-card/85 hover:bento-card box-content flex shrink-0 cursor-pointer flex-col gap-3 rounded-2xl border border-fg/[0.07] p-2.5 outline-none transition-all duration-200 hover:-translate-y-0.5 hover:border-fg/[0.14] hover:shadow-[0_16px_32px_-14px_rgb(0_0_0/0.35)] focus-visible:ring-2 focus-visible:ring-accent"
+        className="group box-content flex shrink-0 cursor-pointer flex-col gap-3 rounded-[24px] p-2.5 outline-none transition-[transform,background-color] duration-(--duration-slow) ease-(--ease-spring) hover:-translate-y-1 hover:bg-fg/[0.07] focus-visible:ring-2 focus-visible:ring-accent"
         style={{ width: isVideo ? tile * 1.6 : tile }}
       >
-        <div
-          className={cn(
-            'relative overflow-hidden shadow-md ring-1 ring-fg/8 transition-shadow duration-300 group-hover:shadow-xl [&_img]:transition-transform [&_img]:duration-500 group-hover:[&_img]:scale-105',
-            round ? 'rounded-full' : 'rounded-[12px]',
-          )}
-        >
-          <Artwork
-            thumbnails={item.thumbnails}
-            size={isVideo ? Math.round(tile * 1.6) : tile}
-            round={round}
-            fill={isVideo}
-            className={cn(!round && 'rounded-[12px]', isVideo && 'aspect-video w-full')}
-          />
+        <div className="relative">
+          {/* Only the picture is cut to shape; the buttons over it are not. */}
           <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/55 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-          />
+            className={cn(
+              'overflow-hidden [&_img]:transition-transform [&_img]:duration-500 group-hover:[&_img]:scale-105',
+              shape.className,
+            )}
+            style={shape.style}
+          >
+            <Artwork
+              thumbnails={item.thumbnails}
+              size={isVideo ? Math.round(tile * 1.6) : tile}
+              round={round}
+              fill={isVideo}
+              className={cn(shape.className, isVideo && 'aspect-video w-full')}
+            />
+          </div>
           {playable && (
             <Tooltip label={t('media.playItem', { title: item.title })}>
               <button

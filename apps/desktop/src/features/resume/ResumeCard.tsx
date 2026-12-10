@@ -1,4 +1,4 @@
-import { Button, IconButton } from '@melodesk/ui';
+import { Button, IconButton, shapeFor, shapeStyle } from '@melodesk/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Play, X } from 'lucide-react';
 import { Img } from '../../core';
@@ -49,35 +49,51 @@ export function ResumeCard() {
   // Once something is playing there is nothing to resume.
   if (!data || playing) return null;
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-border/50 bg-bg-elevated p-3">
+    <section
+      aria-label={t('resume.title')}
+      className="flex items-center gap-4 rounded-[28px] bg-accent-soft p-4"
+    >
       {data.artworkUrl ? (
-        <Img src={data.artworkUrl} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
+        <Img
+          src={data.artworkUrl}
+          alt=""
+          className="size-24 shrink-0 object-cover"
+          style={shapeStyle(shapeFor(data.videoId))}
+        />
       ) : (
-        <div className="size-14 shrink-0 rounded-lg bg-bg-overlay" />
+        <div className="size-24 shrink-0 bg-bg-overlay" style={shapeStyle('cookie')} />
       )}
-      <div className="min-w-0 flex-1">
-        <div className="text-xs font-medium tracking-wide text-fg-subtle uppercase">
-          {t('resume.title')}
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+        <div className="flex w-full items-start gap-2">
+          <div className="min-w-0 flex-1 text-xs font-semibold tracking-wide text-accent uppercase">
+            {t('resume.title')}
+          </div>
+          <IconButton
+            label={t('resume.dismiss')}
+            size="sm"
+            className="-me-2 -mt-2"
+            onClick={() => {
+              void forget();
+              qc.setQueryData(['resume'], null);
+            }}
+          >
+            <X />
+          </IconButton>
         </div>
-        <div className="truncate text-sm font-semibold">{data.title}</div>
-        <div className="truncate text-xs text-fg-muted">
+        <div className="w-full truncate font-display text-lg font-extrabold">{data.title}</div>
+        <div className="w-full truncate text-xs text-fg-muted">
           {data.artist.split(' • ')[0]} · {t('resume.at', { time: clock(data.position) })}
         </div>
+        <Button
+          variant="primary"
+          className="mt-1"
+          disabled={!ready}
+          onClick={() => void resume(data)}
+        >
+          <Play className="size-4" />
+          {t('resume.play')}
+        </Button>
       </div>
-      <Button variant="primary" disabled={!ready} onClick={() => void resume(data)}>
-        <Play className="size-4" />
-        {t('resume.play')}
-      </Button>
-      <IconButton
-        label={t('resume.dismiss')}
-        size="sm"
-        onClick={() => {
-          void forget();
-          qc.setQueryData(['resume'], null);
-        }}
-      >
-        <X />
-      </IconButton>
-    </div>
+    </section>
   );
 }

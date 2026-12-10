@@ -21,8 +21,10 @@ import type { Track, ViewSort } from '../app/components/trackSort';
 
 /** Named places in the UI that features can add components to, with the props each one passes. */
 export interface SlotMap {
-  /** Cards at the top of the Home page, above the shelves (continue listening, tips…). */
+  /** Cards at the top of the Home page, above the shelves (tips, new releases…). */
   'home.top': object;
+  /** Tiles in the side column of Home's bento (continue listening). */
+  'home.bento': object;
   /** Buttons on the right of the top bar, after the panel toggles. */
   'topBar.end': object;
   /** The search field in the middle of the top bar. */

@@ -129,7 +129,12 @@ export function ItemRow({ item, index, showIndex, showAlbum = true, onPlay, dens
             thumbnails={item.thumbnails}
             size={dense ? 36 : 40}
             round={item.kind === 'artist'}
-            className={item.kind === 'artist' ? undefined : 'rounded-[10px]'}
+            className={cn(
+              item.kind === 'song' || item.kind === 'episode' ? 'rounded-[30%]' : '',
+              item.kind !== 'song' && item.kind !== 'episode' && item.kind !== 'artist'
+                ? 'rounded-[10px]'
+                : '',
+            )}
           />
         </div>
         <div role="cell" className="min-w-0">
