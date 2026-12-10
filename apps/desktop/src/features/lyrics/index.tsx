@@ -4,6 +4,7 @@ import { defineFeature } from '../../core';
 import { t } from '../../i18n';
 import { LyricsPanel } from './LyricsPanel';
 import { useLyricsPrefs } from './prefs';
+import { LyricsPrefetch } from './LyricsPrefetch';
 
 const toggle = (): void => useUiStore.getState().toggleRightPanel('lyrics');
 
@@ -18,6 +19,7 @@ export default defineFeature({
   description: 'feature.lyrics.description',
   icon: MicVocal,
   contributes: {
+    overlays: [{ id: 'prefetch', component: LyricsPrefetch }],
     panels: [
       { id: 'lyrics', label: 'nav.lyrics', icon: MicVocal, order: 10, component: LyricsPanel },
     ],

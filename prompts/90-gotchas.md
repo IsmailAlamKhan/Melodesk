@@ -20,6 +20,11 @@ Things already hit once. Read before touching the area named.
 
 - GitHub retires runner images: `macos-14` stopped being offered and its jobs failed with "The
   configuration … is not supported" (no log). Both workflows name the image.
+- **Android WebView subclasses** must default `defStyleAttr` to `android.R.attr.webViewStyle`, not 0
+  (the `@JvmOverloads` habit): without the style the view takes no focus on touch, so no keyboard
+  opens in its text fields.
+- **Android release APKs come out unsigned** (no signing config yet). For a test install, sign with
+  `~/.android/debug.keystore` using `apksigner`; `NDK_HOME` must be set for `tauri android build`.
 
 ## End-to-end tests
 
