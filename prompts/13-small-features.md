@@ -71,7 +71,7 @@ seeks after the song loads (7 s retry, 20 s seek wait).
 ## Known limits
 
 - The system colour has been compiled and unit-tested but not seen in a running app on any OS; Windows
-  and Linux readers are only built in CI, and the Android one has never been built or run.
+  and Linux readers are only built in CI, and the Android one builds but has not been run.
 
 - The floating lyrics window is compiled and unit-tested but its transparency and always-on-top
   behaviour have not been seen on any OS from this environment.

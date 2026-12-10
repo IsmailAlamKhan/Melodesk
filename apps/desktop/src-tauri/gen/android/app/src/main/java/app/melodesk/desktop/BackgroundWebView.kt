@@ -13,7 +13,9 @@ import android.webkit.WebView
 class BackgroundWebView @JvmOverloads constructor(
   context: Context,
   attrs: AttributeSet? = null,
-  defStyleAttr: Int = 0
+  // Not 0: the WebView style is what makes it focusable by touch. Without it a tapped text field
+  // gets no focus, so no keyboard opens (Google's sign-in page).
+  defStyleAttr: Int = android.R.attr.webViewStyle
 ) : WebView(context, attrs, defStyleAttr) {
   @Volatile
   var keepAliveInBackground: Boolean = true
