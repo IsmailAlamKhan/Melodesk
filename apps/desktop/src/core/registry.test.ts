@@ -42,6 +42,13 @@ describe('computeActive', () => {
     expect(ids(computeActive(all, {}, new Set(['discord'])))).toEqual(['discord', 'plain']);
     expect(ids(computeActive(all, {}, null))).toEqual(['discord', 'plain']);
   });
+
+  it('disables desktopOnly features on mobile while keeping them on bare desktop', () => {
+    const all = [f('mini', { desktopOnly: true }), f('plain')];
+    expect(ids(computeActive(all, {}, null))).toEqual(['mini', 'plain']);
+    expect(ids(computeActive(all, {}, new Set()))).toEqual(['mini', 'plain']);
+    expect(ids(computeActive(all, {}, new Set(['android'])))).toEqual(['plain']);
+  });
 });
 
 describe('dependenciesOf', () => {

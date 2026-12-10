@@ -28,6 +28,7 @@ export {
   computeActive,
   dependenciesOf,
   dependentsOf,
+  isMobilePlatform,
   useFeatures,
   validateFeatures,
 } from './registry';

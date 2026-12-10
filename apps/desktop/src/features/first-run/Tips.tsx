@@ -38,11 +38,11 @@ export function Tips() {
   return (
     <section
       aria-label={t('tips.title')}
-      className="rounded-2xl border border-border/50 bg-gradient-to-br from-accent-soft to-bg-elevated p-4"
+      className="bento-card rounded-2xl border border-fg/[0.08] bg-[image:linear-gradient(135deg,color-mix(in_oklch,var(--color-accent)_14%,transparent),transparent_55%)] p-4"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg font-semibold">{t('tips.title')}</h2>
+          <h2 className="font-display text-lg font-bold tracking-tight">{t('tips.title')}</h2>
           <p className="text-sm text-fg-muted">{t('tips.intro')}</p>
         </div>
         <IconButton
@@ -56,12 +56,17 @@ export function Tips() {
           <X />
         </IconButton>
       </div>
-      <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="mt-3 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
         {TIPS.map((tip) => (
-          <li key={tip.title} className="flex gap-3 rounded-xl bg-bg/40 p-3">
-            <span className="mt-0.5 text-accent">{tip.icon}</span>
+          <li
+            key={tip.title}
+            className="flex items-start gap-3 rounded-xl border border-fg/[0.06] bg-bg/55 p-3"
+          >
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+              {tip.icon}
+            </span>
             <span className="min-w-0 text-sm">
-              <span className="block font-medium">{t(tip.title)}</span>
+              <span className="block font-semibold">{t(tip.title)}</span>
               <span className="block text-xs text-fg-muted">{t(tip.body, { mod: mod() })}</span>
             </span>
           </li>

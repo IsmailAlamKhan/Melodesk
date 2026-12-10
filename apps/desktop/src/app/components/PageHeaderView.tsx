@@ -1,5 +1,6 @@
-import type { PageHeader } from '@melodesk/adapter';
+import { pickThumb, type PageHeader } from '@melodesk/adapter';
 import { Button, IconButton, cn } from '@melodesk/ui';
+import { Img } from '../../core';
 import {
   Bookmark,
   Heart,
@@ -26,16 +27,39 @@ export function PageHeaderView({ header, round }: { header: PageHeader; round?: 
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState(false);
   const description = header.description ?? '';
+  const backdrop = pickThumb(header.thumbnails, 360);
   return (
-    <header className="flex flex-col gap-6 bg-[linear-gradient(to_bottom,color-mix(in_oklch,var(--color-primary)_30%,transparent),transparent)] p-4 max-md:items-center max-md:text-center md:flex-row md:items-end md:p-6">
-      {header.thumbnails.length > 0 && (
-        <Artwork thumbnails={header.thumbnails} size={224} round={round} className="shadow-2xl" />
+    <header className="relative flex flex-col gap-6 overflow-hidden border-b border-fg/[0.06] bg-[linear-gradient(to_bottom,color-mix(in_oklch,var(--color-primary)_26%,transparent),transparent)] p-5 max-md:items-center max-md:text-center md:flex-row md:items-end md:p-8">
+      {backdrop && (
+        <>
+          <Img
+            src={backdrop}
+            alt=""
+            aria-hidden
+            className="pointer-events-none absolute inset-0 size-full scale-125 object-cover opacity-20 blur-3xl saturate-150"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,color-mix(in_oklch,var(--color-surface-container-low)_35%,transparent),var(--color-surface-container-low)_92%)]"
+          />
+        </>
       )}
-      <div className="flex min-w-0 flex-1 flex-col gap-3 max-md:items-center">
+      {header.thumbnails.length > 0 && (
+        <Artwork
+          thumbnails={header.thumbnails}
+          size={224}
+          round={round}
+          className={cn(
+            'relative z-10 shadow-[0_20px_50px_-14px_rgb(0_0_0/0.55)] ring-1 ring-white/15',
+            !round && 'rounded-2xl',
+          )}
+        />
+      )}
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col gap-3 max-md:items-center">
         {header.subtitle && !round && (
-          <div className="text-sm text-fg-muted">{header.subtitle}</div>
+          <div className="text-sm font-medium text-fg-muted">{header.subtitle}</div>
         )}
-        <h1 className="font-display text-4xl leading-tight font-bold tracking-tight md:text-5xl">
+        <h1 className="font-display text-3xl leading-tight font-extrabold tracking-tight md:text-5xl">
           {header.title}
         </h1>
         {round && header.subtitle && <div className="text-sm text-fg-muted">{header.subtitle}</div>}

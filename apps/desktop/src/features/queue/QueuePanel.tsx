@@ -48,7 +48,12 @@ export function QueuePanel() {
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
-  if (!queue) return <div className="p-4 text-sm text-fg-muted">{t('queue.empty')}</div>;
+  if (!queue)
+    return (
+      <div className="flex h-full items-center justify-center p-6 text-center text-sm text-fg-muted">
+        {t('queue.empty')}
+      </div>
+    );
   const onDragEnd = (e: DragEndEvent): void => {
     const { active, over } = e;
     if (!over || active.id === over.id) return;
@@ -61,10 +66,12 @@ export function QueuePanel() {
   const automix = items.filter((i) => i.isAutomix);
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-center justify-between px-4 py-3">
-        <div>
-          <div className="text-xs text-fg-subtle">{t('queue.playingFrom')}</div>
-          <div className="truncate text-sm font-medium">{queue.title ?? 'Queue'}</div>
+      <header className="flex items-center justify-between border-b border-fg/[0.06] px-5 py-3.5">
+        <div className="min-w-0">
+          <div className="text-[11px] font-medium tracking-wide text-fg-subtle uppercase">
+            {t('queue.playingFrom')}
+          </div>
+          <div className="truncate text-sm font-semibold">{queue.title ?? 'Queue'}</div>
         </div>
         <div className="flex items-center gap-2">
           {/* Autoplay is YouTube's radio; a folder of songs has no such thing. */}
@@ -83,7 +90,7 @@ export function QueuePanel() {
           <Slot name="queue.header" />
         </div>
       </header>
-      <div className="flex-1 overflow-y-auto px-2 pb-4">
+      <div className="flex-1 overflow-y-auto px-3 py-2 pb-4">
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -133,9 +140,9 @@ function QueueRow({
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
-        'group flex h-(--row-h) items-center gap-2 rounded-lg px-1 hover:bg-bg-overlay',
-        current && 'bg-accent-soft text-accent',
-        isDragging && 'z-10 bg-bg-overlay shadow',
+        'group flex h-(--row-h) items-center gap-2.5 rounded-xl px-2 transition-colors hover:bg-fg/[0.05]',
+        current && 'bg-accent/15 text-accent ring-1 ring-accent/25',
+        isDragging && 'z-10 bg-bg-overlay shadow-lg',
       )}
       onClick={(e) => {
         // One click plays it; the buttons inside (drag handle, remove…) keep their own action.
@@ -160,9 +167,9 @@ function QueueRow({
         <span className="w-4" />
       )}
       {item.artworkUrl ? (
-        <Img src={item.artworkUrl} alt="" className="size-10 rounded-sm object-cover" />
+        <Img src={item.artworkUrl} alt="" className="size-10 rounded-[8px] object-cover" />
       ) : (
-        <div className="size-10 rounded-sm bg-bg-overlay" />
+        <div className="size-10 rounded-[8px] bg-bg-overlay" />
       )}
       <button
         type="button"

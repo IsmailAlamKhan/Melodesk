@@ -31,7 +31,8 @@ export const VARS_CACHE_KEY = 'melodesk.theme-vars';
 
 /** The Material scheme variables for the user's accent (or the album art) in this theme. */
 export function schemeVars(prefs: AppearancePrefs, theme: ResolvedTheme, artRgb: Rgb | null): Vars {
-  return colorVars(seedFor(prefs.accent, artRgb), theme, prefs.contrast);
+  const variant = prefs.accent.kind === 'art' && artRgb ? 'content' : 'expressive';
+  return colorVars(seedFor(prefs.accent, artRgb), theme, prefs.contrast, variant);
 }
 
 /** Write the resolved appearance onto <html>. */

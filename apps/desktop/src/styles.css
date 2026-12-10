@@ -157,21 +157,53 @@ input[type='range'] {
   }
 }
 
+/* Studio Bento surface hierarchy: recessed canvas with sculpted floating panels. */
+.app-canvas {
+  background: var(--color-surface-container-lowest);
+}
+:root[data-theme='light'] .app-canvas {
+  background: color-mix(in oklch, var(--color-surface-dim) 45%, var(--color-surface));
+}
+.bento-pane {
+  background: var(--color-surface-container-low);
+}
+:root[data-theme='light'] .bento-pane {
+  background: var(--color-surface-container-lowest);
+}
+.bento-card {
+  background: var(--color-surface-container);
+}
+:root[data-theme='light'] .bento-card {
+  background: var(--color-surface-container-lowest);
+}
+
 /* A wash of the accent colour: the main content fades in from the top, the sidebar from its head. */
 [data-content] {
   background-image: radial-gradient(
-    ellipse 90% 320px at 50% -40px,
-    color-mix(in oklch, var(--color-accent) 20%, transparent),
+    ellipse 100% 360px at 50% -60px,
+    color-mix(in oklch, var(--color-accent) 18%, transparent),
     transparent
   );
   background-repeat: no-repeat;
 }
 :root[data-theme='light'] [data-content] {
   background-image: radial-gradient(
-    ellipse 90% 320px at 50% -40px,
-    color-mix(in oklch, var(--color-accent) 14%, transparent),
+    ellipse 100% 360px at 50% -60px,
+    color-mix(in oklch, var(--color-accent) 11%, transparent),
     transparent
   );
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.edge-fade-x {
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 22px), transparent 100%);
 }
 
 ::selection {

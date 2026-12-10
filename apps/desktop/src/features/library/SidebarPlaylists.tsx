@@ -19,36 +19,36 @@ export function SidebarPlaylists() {
     : [];
   return (
     <>
-      <div className="mt-4 flex items-center justify-between px-5 text-xs font-medium tracking-wide text-fg-subtle uppercase">
+      <div className="mt-4 flex items-center justify-between px-4 text-[11px] font-semibold tracking-wider text-fg-subtle uppercase">
         <span>{t('nav.playlists')}</span>
         {loggedIn && (
           <Tooltip label={t('nav.newPlaylist')}>
             <button
               type="button"
               aria-label={t('nav.newPlaylist')}
-              className="text-fg-subtle hover:text-accent"
+              className="flex size-6 items-center justify-center rounded-full bg-surface-container-high/80 text-fg-muted transition-colors hover:bg-accent hover:text-accent-fg"
               onClick={() => openDialog({ type: 'createPlaylist' })}
             >
-              <Plus className="size-4" />
+              <Plus className="size-3.5" />
             </button>
           </Tooltip>
         )}
       </div>
-      <div className="mt-1 min-h-0 flex-1 overflow-y-auto px-3 pb-2">
+      <div className="no-scrollbar mt-1.5 min-h-0 flex-1 overflow-y-auto px-3 pb-2">
         {items.map((p) => (
           <NavLink
             key={p.key}
             to={routeForEndpoint(p.endpoint) ?? '#'}
             className={({ isActive }) =>
               cn(
-                'flex h-[calc(var(--nav-h)+0.25rem)] items-center gap-2 rounded-lg px-3 text-sm',
+                'flex h-[calc(var(--nav-h)+0.25rem)] items-center gap-2.5 rounded-xl px-2.5 text-sm transition-colors',
                 isActive
-                  ? 'bg-accent-soft font-medium text-accent'
-                  : 'text-fg-muted hover:bg-bg-overlay hover:text-fg',
+                  ? 'bg-accent-soft font-semibold text-accent'
+                  : 'text-fg-muted hover:bg-surface-container-high/80 hover:text-fg',
               )
             }
           >
-            <Artwork thumbnails={p.thumbnails} size={28} />
+            <Artwork thumbnails={p.thumbnails} size={30} className="rounded-[8px]" />
             <span className="truncate">{p.title}</span>
           </NavLink>
         ))}

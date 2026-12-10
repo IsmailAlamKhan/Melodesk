@@ -1,15 +1,59 @@
+import {
+  QuantizerCelebi,
+  Score,
+  argbFromRgb,
+  blueFromArgb,
+  greenFromArgb,
+  redFromArgb,
+} from '@material/material-color-utilities';
 import { useEffect, useState } from 'react';
 import { supportsCors } from '../core/imageHosts';
 import type { Rgb } from './color';
 
-/** Average saturated color of an image (skipping greys), or null if it can't be read. */
+const MAX_CACHE = 128;
+const CACHE = new Map<string, Rgb | null>();
+
+function remember(url: string, rgb: Rgb | null): void {
+  if (CACHE.size >= MAX_CACHE) {
+    const oldest = CACHE.keys().next().value;
+    if (oldest !== undefined) CACHE.delete(oldest);
+  }
+  CACHE.set(url, rgb);
+}
+
+/**
+ * Extract the most suitable UI seed colour from an RGBA buffer via Material's Celebi quantizer
+ * and chromatic/proportion scoring, returning null when the cover is greyscale or empty.
+ */
+export function extractDominantColor(rgba: Uint8ClampedArray): Rgb | null {
+  const pixels: number[] = [];
+  for (let i = 0; i < rgba.length; i += 4) {
+    if ((rgba[i + 3] ?? 255) < 128) continue;
+    pixels.push(argbFromRgb(rgba[i] ?? 0, rgba[i + 1] ?? 0, rgba[i + 2] ?? 0));
+  }
+  if (!pixels.length) return null;
+  const quantized = QuantizerCelebi.quantize(pixels, 128);
+  const scored = Score.score(quantized, {
+    desired: 1,
+    fallbackColorARGB: 0,
+    filter: true,
+  });
+  const best = scored[0] ?? 0;
+  if (best === 0) return null;
+  return [redFromArgb(best), greenFromArgb(best), blueFromArgb(best)];
+}
+
+/** Dominant theme-ready colour of an image, or null if greyscale / unreadable. */
 export function useArtworkColor(url: string | null): Rgb | null {
-  const [sampled, setSampled] = useState<{ url: string; rgb: Rgb | null } | null>(null);
+  const [sampled, setSampled] = useState<{ url: string; rgb: Rgb | null } | null>(() =>
+    url && CACHE.has(url) ? { url, rgb: CACHE.get(url) ?? null } : null,
+  );
   useEffect(() => {
     // The pixels can only be read from hosts that allow CORS; others keep the app's colours.
-    if (!url || !supportsCors(url)) return;
+    if (!url || !supportsCors(url) || CACHE.has(url)) return;
     let cancelled = false;
     const done = (rgb: Rgb | null): void => {
+      remember(url, rgb);
       if (!cancelled) setSampled({ url, rgb });
     };
     // Fetch the bytes and draw them from a local object URL. Reading pixels from a cross-origin
@@ -19,28 +63,15 @@ export function useArtworkColor(url: string | null): Rgb | null {
     const draw = (img: HTMLImageElement): void => {
       try {
         const canvas = document.createElement('canvas');
-        canvas.width = 16;
-        canvas.height = 16;
+        canvas.width = 32;
+        canvas.height = 32;
         const ctx = canvas.getContext('2d');
         if (!ctx) {
           done(null);
           return;
         }
-        ctx.drawImage(img, 0, 0, 16, 16);
-        const data = ctx.getImageData(0, 0, 16, 16).data;
-        let r = 0;
-        let g = 0;
-        let b = 0;
-        let n = 0;
-        for (let i = 0; i < data.length; i += 4) {
-          const [cr, cg, cb] = [data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0];
-          if (Math.max(cr, cg, cb) - Math.min(cr, cg, cb) < 24) continue;
-          r += cr;
-          g += cg;
-          b += cb;
-          n += 1;
-        }
-        done(n ? [r / n, g / n, b / n] : null);
+        ctx.drawImage(img, 0, 0, 32, 32);
+        done(extractDominantColor(ctx.getImageData(0, 0, 32, 32).data));
       } catch {
         done(null);
       }
@@ -61,5 +92,7 @@ export function useArtworkColor(url: string | null): Rgb | null {
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [url]);
-  return url && sampled?.url === url ? sampled.rgb : null;
+  if (!url) return null;
+  if (CACHE.has(url)) return CACHE.get(url) ?? null;
+  return sampled?.url === url ? sampled.rgb : null;
 }

@@ -8,8 +8,10 @@ import { LANGUAGES, type Provider } from './translate';
 import type { Caveat } from './transliterate';
 import { openDialog } from '../../app/dialogs/store';
 
-const panel = 'z-50 w-80 rounded-lg border border-border bg-bg-elevated p-4 text-sm shadow-xl';
-const select = 'h-8 w-full rounded-md border border-border bg-bg px-2 text-sm';
+const panel =
+  'z-50 w-80 rounded-2xl border border-fg/[0.1] bg-bg-elevated/95 p-4 text-sm shadow-2xl backdrop-blur-xl';
+const select =
+  'h-9 w-full rounded-xl border border-fg/[0.1] bg-bg/75 px-3 text-sm text-fg outline-none transition-colors focus:border-accent';
 
 export interface LyricsToolbarProps {
   hasTimedLines: boolean;
@@ -50,7 +52,7 @@ export function LyricsToolbar({ hasTimedLines, offsetMs, onOffset, caveat }: Lyr
         label={p.romanize ? t('lyrics.opt.hideRoman') : t('lyrics.opt.showRoman')}
         size="sm"
         aria-pressed={p.romanize}
-        className={cn(p.romanize && 'text-accent')}
+        className={cn(p.romanize && 'bg-accent/15 text-accent')}
         onClick={() => p.update({ romanize: !p.romanize })}
       >
         <Type />
@@ -59,7 +61,7 @@ export function LyricsToolbar({ hasTimedLines, offsetMs, onOffset, caveat }: Lyr
         label={p.translate ? t('lyrics.opt.hideTrans') : t('lyrics.opt.translate')}
         size="sm"
         aria-pressed={p.translate}
-        className={cn(p.translate && 'text-accent')}
+        className={cn(p.translate && 'bg-accent/15 text-accent')}
         onClick={toggleTranslate}
       >
         <Languages />
@@ -156,7 +158,7 @@ export function LyricsToolbar({ hasTimedLines, offsetMs, onOffset, caveat }: Lyr
             label={t('lyrics.timing')}
             size="sm"
             disabled={!hasTimedLines}
-            className={cn(offsetMs !== 0 && 'text-accent')}
+            className={cn(offsetMs !== 0 && 'bg-accent/15 text-accent')}
           >
             <Timer />
           </IconButton>
@@ -176,14 +178,14 @@ export function LyricsToolbar({ hasTimedLines, offsetMs, onOffset, caveat }: Lyr
               <div className="flex gap-2">
                 <button
                   type="button"
-                  className="h-8 flex-1 rounded-md bg-bg-overlay hover:bg-border"
+                  className="h-9 flex-1 rounded-xl border border-fg/[0.08] bg-fg/[0.05] font-medium transition-colors hover:bg-fg/[0.1]"
                   onClick={() => step(-500)}
                 >
                   {t('lyrics.earlier')}
                 </button>
                 <button
                   type="button"
-                  className="h-8 flex-1 rounded-md bg-bg-overlay hover:bg-border"
+                  className="h-9 flex-1 rounded-xl border border-fg/[0.08] bg-fg/[0.05] font-medium transition-colors hover:bg-fg/[0.1]"
                   onClick={() => step(500)}
                 >
                   {t('lyrics.later')}
@@ -191,7 +193,7 @@ export function LyricsToolbar({ hasTimedLines, offsetMs, onOffset, caveat }: Lyr
               </div>
               <button
                 type="button"
-                className="h-8 rounded-md text-fg-muted hover:bg-bg-overlay"
+                className="h-8 rounded-xl text-fg-muted transition-colors hover:bg-fg/[0.06]"
                 disabled={offsetMs === 0}
                 onClick={() => onOffset(0)}
               >

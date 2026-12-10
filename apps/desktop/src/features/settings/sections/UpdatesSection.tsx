@@ -7,6 +7,8 @@ import { useT } from '../../../i18n/index';
 
 export function UpdatesSection() {
   const t = useT();
+  const platform = document.documentElement.dataset['platform'];
+  const isMobile = platform === 'android' || platform === 'ios';
   const [version, setVersion] = useState('');
   const [updateState, setUpdateState] = useState<
     'idle' | 'checking' | 'none' | 'downloading' | 'ready' | 'error'
@@ -42,27 +44,30 @@ export function UpdatesSection() {
       <div className="flex items-center gap-3 rounded-2xl border border-border/50 bg-bg-elevated p-4 text-sm">
         <div className="flex-1">
           <div>{t('settings.version', { version: version || '—' })}</div>
-          <div className="text-xs text-fg-muted">
-            {updateState === 'none' && t('update.upToDate')}
-            {updateState === 'checking' && t('update.checking')}
-            {updateState === 'downloading' && t('update.downloading', { info: updateInfo ?? '' })}
-            {updateState === 'ready' && t('update.ready')}
-            {updateState === 'error' && (updateInfo ?? t('update.failed'))}
-            {updateState === 'idle' && t('update.idle')}
-          </div>
+          {!isMobile && (
+            <div className="text-xs text-fg-muted">
+              {updateState === 'none' && t('update.upToDate')}
+              {updateState === 'checking' && t('update.checking')}
+              {updateState === 'downloading' && t('update.downloading', { info: updateInfo ?? '' })}
+              {updateState === 'ready' && t('update.ready')}
+              {updateState === 'error' && (updateInfo ?? t('update.failed'))}
+              {updateState === 'idle' && t('update.idle')}
+            </div>
+          )}
         </div>
-        {updateState === 'ready' ? (
-          <Button variant="primary" onClick={() => void relaunch()}>
-            {t('update.restart')}
-          </Button>
-        ) : (
-          <Button
-            disabled={updateState === 'checking' || updateState === 'downloading'}
-            onClick={() => void checkForUpdates()}
-          >
-            {t('update.check')}
-          </Button>
-        )}
+        {!isMobile &&
+          (updateState === 'ready' ? (
+            <Button variant="primary" onClick={() => void relaunch()}>
+              {t('update.restart')}
+            </Button>
+          ) : (
+            <Button
+              disabled={updateState === 'checking' || updateState === 'downloading'}
+              onClick={() => void checkForUpdates()}
+            >
+              {t('update.check')}
+            </Button>
+          ))}
       </div>
     </section>
   );

@@ -1,4 +1,4 @@
-import { dependentsOf, useFeatures } from '../../../core';
+import { dependentsOf, isMobilePlatform, useFeatures } from '../../../core';
 import { useT } from '../../../i18n/index';
 import { Toggle } from './Toggle';
 
@@ -9,6 +9,7 @@ export function FeaturesSection() {
   const active = useFeatures((s) => s.active);
   const native = useFeatures((s) => s.native);
   const setEnabled = useFeatures((s) => s.setEnabled);
+  const mobile = isMobilePlatform(native);
   const isOn = (id: string): boolean => active.some((f) => f.id === id);
   return (
     <section className="flex flex-col gap-3" aria-labelledby="features-title">
@@ -17,7 +18,7 @@ export function FeaturesSection() {
       </h2>
       <p className="text-sm text-fg-muted">{t('settings.featuresHint')}</p>
       {features
-        .filter((f) => f.core !== true)
+        .filter((f) => f.core !== true && !(mobile && f.desktopOnly === true))
         .map((f) => {
           const missing = (f.requires ?? []).some((r) => native !== null && !native.has(r));
           const on = isOn(f.id);

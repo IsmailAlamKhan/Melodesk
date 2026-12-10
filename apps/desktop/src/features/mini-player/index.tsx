@@ -21,6 +21,7 @@ export default defineFeature({
   name: 'feature.mini-player.name',
   description: 'feature.mini-player.description',
   icon: PictureInPicture2,
+  desktopOnly: true,
   // The mini window is its own webview, so it needs to know this feature too.
   scope: 'all',
   contributes: {

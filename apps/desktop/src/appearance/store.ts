@@ -26,7 +26,7 @@ export interface AppearancePrefs {
 export const DEFAULT_APPEARANCE: AppearancePrefs = {
   theme: 'system',
   contrast: 'standard',
-  accent: { kind: 'preset', id: 'purple' },
+  accent: { kind: 'art' },
   density: 'comfortable',
   direction: 'auto',
   language: 'system',

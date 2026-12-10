@@ -14,6 +14,14 @@ export function windowKind(): WindowKind {
   return name === 'mini' || name === 'lyrics' ? name : 'main';
 }
 
+/** Whether the app is running on Android or iOS, from native modules or platform dataset. */
+export function isMobilePlatform(native: ReadonlySet<string> | null): boolean {
+  if (native !== null && (native.has('android') || native.has('ios'))) return true;
+  if (typeof document === 'undefined') return false;
+  const p = document.documentElement.dataset['platform'];
+  return p === 'android' || p === 'ios';
+}
+
 /** Whether the user (or the default) wants the feature on, before dependencies are considered. */
 export function wanted(f: Feature, overrides: Readonly<Record<string, boolean>>): boolean {
   return f.core === true || (overrides[f.id] ?? f.defaultEnabled ?? true);
@@ -29,12 +37,15 @@ export function computeActive(
   overrides: Readonly<Record<string, boolean>>,
   native: ReadonlySet<string> | null,
 ): Feature[] {
+  const mobile = isMobilePlatform(native);
   const byId = new Map(features.map((f) => [f.id, f]));
   const active = new Set(
     features
       .filter(
         (f) =>
-          wanted(f, overrides) && (f.requires ?? []).every((r) => native === null || native.has(r)),
+          wanted(f, overrides) &&
+          !(mobile && f.desktopOnly === true) &&
+          (f.requires ?? []).every((r) => native === null || native.has(r)),
       )
       .map((f) => f.id),
   );

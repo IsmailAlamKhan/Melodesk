@@ -144,6 +144,8 @@ export interface Feature {
   dependsOn?: string[];
   /** Native modules it needs (for example `discord`); inactive if the build lacks them. */
   requires?: string[];
+  /** Hidden and inactive on mobile platforms (Android/iOS). */
+  desktopOnly?: boolean;
   contributes?: Contributions;
   /**
    * Runs when the feature becomes active (in the main window unless `scope` is `all`). Return a
