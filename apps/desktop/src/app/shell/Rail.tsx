@@ -46,7 +46,9 @@ export function Rail() {
           </span>
         )}
       </div>
-      <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto">
+      {/* The destinations stay put; the playlists under them scroll. On a window too short for
+          both, the destinations scroll too and the playlists keep a little room. */}
+      <div className="no-scrollbar flex min-h-0 shrink flex-col overflow-y-auto">
         <div className={list}>
           {first.map((n) => (
             <NavEntry key={`${n.featureId}:${n.id}`} item={n} shape={shape} />
@@ -56,6 +58,8 @@ export function Rail() {
             <NavEntry key={`${n.featureId}:${n.id}`} item={n} shape={shape} />
           ))}
         </div>
+      </div>
+      <div className="no-scrollbar flex min-h-20 flex-1 basis-0 flex-col overflow-y-auto">
         <Slot name="sidebar.sections" compact={!expanded} />
       </div>
       <div className="flex shrink-0 flex-col gap-2 border-t border-fg/10 py-2">

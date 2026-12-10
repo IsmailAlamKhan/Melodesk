@@ -54,7 +54,7 @@ export function HomePage() {
   const shelves = [...bento.rest, ...q.data.pages.slice(1).flatMap((p) => p.shelves)];
   return (
     <div className="flex flex-col gap-6 pb-8">
-      <div className="sticky top-0 z-10 flex flex-col gap-2 px-4 pt-3 pb-2 backdrop-blur-xl md:flex-row md:items-center md:gap-4">
+      <div className="flex flex-col gap-2 px-4 pt-3 md:flex-row md:items-center md:gap-4">
         <h1 className="shrink-0 font-display text-2xl font-extrabold tracking-tight">
           {t(greeting(new Date().getHours()))}
         </h1>

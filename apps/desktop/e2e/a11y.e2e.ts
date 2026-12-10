@@ -117,6 +117,24 @@ test('and in the light theme', async ({ page }) => {
   expect(found).toEqual([]);
 });
 
+test('and in the black theme, with a panel open and the player menu', async ({ page }) => {
+  const found: string[] = [];
+  await page.addInitScript(() => {
+    localStorage.setItem('melodesk.appearance', JSON.stringify({ theme: 'amoled' }));
+  });
+  await start(page);
+  await audit(page, 'home', found);
+  await page.getByRole('button', { name: 'Queue', exact: true }).click();
+  await audit(page, 'queue panel', found);
+  await page.getByRole('button', { name: 'Player menu' }).click();
+  await audit(page, 'player menu', found);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Expand sidebar' }).click();
+  await openSettings(page, 'Appearance');
+  await audit(page, 'settings Appearance', found);
+  expect(found).toEqual([]);
+});
+
 test.describe('at phone width', () => {
   test.use({ viewport: { width: 390, height: 844 } });
   test('the compact layout has none either', async ({ page }) => {

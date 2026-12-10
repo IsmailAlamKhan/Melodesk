@@ -272,3 +272,19 @@ input[type='checkbox'][role='switch']:disabled {
   background: transparent;
   backdrop-filter: none;
 }
+
+/* A page's own sticky row (search filters): solid enough that what scrolls under it stays under. */
+.sticky-bar {
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+/* "Reduce effects" means no blur anywhere: surfaces that relied on it turn solid. */
+:root[data-effects='reduced'] .sticky-bar {
+  background: var(--color-surface);
+}
+:root[data-effects='reduced'] * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
