@@ -35,6 +35,13 @@ test.beforeEach(async ({ page }) => {
   await startPlayback(page, { positionS: 10 });
 });
 
+test('the wave lies flat while the song is paused', async ({ page }) => {
+  const bar = page.locator('footer [data-slider-root]').first();
+  await expect(bar).toHaveAttribute('data-wave', 'moving');
+  await startPlayback(page, { positionS: 10, playing: false });
+  await expect(bar).toHaveAttribute('data-wave', 'flat');
+});
+
 test('dragging the wave in the dock seeks on release', async ({ page }) => {
   await dragToThreeQuarters(page);
 });

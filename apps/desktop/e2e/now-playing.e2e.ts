@@ -61,3 +61,29 @@ test('the artwork stays square, and the like button works', async ({ page }) => 
   expect(Math.abs((box?.width ?? 0) - (box?.height ?? 1))).toBeLessThan(2);
   await expect(view.getByRole('button', { name: 'Like', exact: true })).toBeVisible();
 });
+
+test('the dock grows and takes over the controls, and Escape puts it away', async ({ page }) => {
+  const dock = page.getByRole('contentinfo', { name: 'Player' });
+  for (const name of ['Shuffle', 'Repeat', 'Like', 'Switch to video', 'Mute'])
+    await expect(dock.getByRole('button', { name, exact: true })).toBeVisible();
+  const slider = dock.getByRole('slider', { name: 'Volume' });
+  await slider.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect
+    .poll(async () => (await sentCommands(page)).some((c) => c['type'] === 'setVolume'))
+    .toBe(true);
+  // The dock's panel buttons pick the tab, as there is no panel to open behind this view.
+  await dock.getByRole('button', { name: 'Queue', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'Queue' })).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('region', { name: /now playing/iu })).toHaveCount(0);
+  await expect(dock.getByRole('button', { name: 'Shuffle' })).toHaveCount(0);
+});
+
+test('the rail stays usable, and going somewhere closes the view', async ({ page }) => {
+  await page
+    .getByRole('navigation', { name: 'Primary' })
+    .getByRole('link', { name: 'Library' })
+    .click();
+  await expect(page.getByRole('region', { name: /now playing/iu })).toHaveCount(0);
+});
