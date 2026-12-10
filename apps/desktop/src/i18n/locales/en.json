@@ -1036,5 +1036,10 @@
   "sync.server.useDefault": "Use the Melodesk server",
   "player.noVideo": "This song has no video",
   "whatsNew.v0_13_3.a": "Video works again: the video button now uses YouTube Music’s own Song/Video switch and shows the picture filling its window, and it says so when a song has no video.",
-  "whatsNew.v0_13_3.b": "Skip ad finds YouTube’s Skip button wherever the page puts it."
+  "whatsNew.v0_13_3.b": "Skip ad finds YouTube’s Skip button wherever the page puts it.",
+  "whatsNew.v0_14_0.a": "A new look: the sidebar is now a slim rail that opens when you want it, the player floats above the page and grows into Now Playing, and covers take Material shapes.",
+  "whatsNew.v0_14_0.b": "The progress bar is a wave you can drag anywhere on it, in narrow windows too, where you can also swipe the mini player to skip.",
+  "whatsNew.v0_14_0.c": "Colours can follow the cover of what is playing, your system’s accent colour or one you pick, in five styles (Settings → Appearance).",
+  "whatsNew.v0_14_0.d": "Home puts quick picks, albums and artists in tiles at the top.",
+  "whatsNew.v0_14_0.e": "Prefer it plain? “Reduce effects” in Settings → Appearance makes the glass solid and stops the moving background."
 }
