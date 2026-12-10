@@ -74,11 +74,12 @@ Planned and in progress; ticked items work today.
 - [x] Local music: play the audio files on your computer in the same player, with albums, artists, search, queue, lyrics (saved beside the file, in its tags, or from the lyric sources) and stats, a 10-band equalizer, even volume (ReplayGain), crossfade and gapless playback, real-sound visuals and a tag editor; see [docs/local-music.md](docs/local-music.md)
 - [ ] Mini player (built, not yet checked on screen)
 - [ ] Last.fm / ListenBrainz scrobbling, Discord Rich Presence (built as opt-in plugins, not yet checked against real accounts)
-- [x] Material 3 Expressive colour: a full tonal scheme generated from your accent (or the album art), light / dark / AMOLED themes, three contrast levels, and smooth colour transitions
+- [x] Material 3 Expressive with glass: a navigation rail, a floating player that grows into Now Playing, shaped covers and a draggable wave progress bar
+- [x] Colour from the album art, your system accent or one you pick, in five styles, with light / dark / black modes, three contrast levels and smooth transitions
 - [x] Density and right-to-left layout
 - [x] Translation framework with English strings; see [docs/translating.md](docs/translating.md)
 - [x] Listening stats (with a streak, favourite time of day, new artists and a copyable summary) and monthly or yearly recaps that compare with the period before, command palette, plugins, lyrics romanization and translation
-- [x] Theme presets you can share as a short code, on top of the accent, light / dark / AMOLED and contrast choices
+- [x] Theme presets you can share as a short code, on top of the colour, mode and contrast choices
 - [x] Sync settings between computers through a folder you pick (iCloud Drive, Dropbox, Syncthing…), with no server or account; see [docs/settings-sync.md](docs/settings-sync.md)
 - [x] Song info tab in Now Playing (release date, country, years active, genres) and a New releases card on Home for artists you play, both from MusicBrainz and both off until you allow them
 - [x] Describe a smart playlist in words and your local AI model (Ollama) fills in the rules; floating lyrics: a small always-on-top window with the line being sung

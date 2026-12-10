@@ -30,7 +30,7 @@ Settings → Features.
 - `contributes`: `routes`, `nav` (sidebar), `panels` (right column), `overlays` (always-mounted),
   `providers`, `slots`, `commands` (palette), `menus` (`root|go|view`), `settings` (sections by category),
   `windows` (`{ [name]: Component }` for `?window=` pages), context-menu entries.
-- Slots: `home.top`, `topBar.end`, `topBar.center`, `playerBar.end`, `sidebar.sections`,
+- Slots: `home.top`, `home.bento`, `topBar.end`, `topBar.center`, `playerBar.end`, `sidebar.sections` (told `compact` when the rail is narrow),
   `nowPlaying.header`, `nowPlaying.side` (tabs), `lyrics.toolbar`, `queue.header`, `playlist.header`.
 - `start()` runs when the feature becomes active (main window unless `scope: 'all'`) and returns a
   disposer.

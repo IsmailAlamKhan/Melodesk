@@ -68,6 +68,21 @@ while music plays, in a window that can be seen, and change a few CSS variables 
 Physical footprints at that point: our interface 188 MB (dev build, 20 minutes in), the player page
 240 MB.
 
+## The 0.14.0 shell (glass, shapes, wave), 2026-12-10
+
+Headless Chromium drawing with Metal on the same Mac, 1280×800, the built interface against the mock
+player, CPU as a percentage of one core. This compares the new interface with the old one; it is not the
+app in WKWebView, and nothing was measured on Windows, Linux or Android.
+
+| State                | Before  | 0.14.0  | 0.14.0, Reduce effects |
+| -------------------- | ------- | ------- | ---------------------- |
+| Idle on Home         | 0.5–1.3 | 0.6–0.8 | not measured           |
+| Playing, Home        | 32      | 33–34   | 32                     |
+| Playing, Now Playing | 41      | 41–47   | 36                     |
+
+While playing, most frames come from the live bars beside the current song, which were there before. The
+real macOS app (debug build) idled between 0.2% and 1% CPU. GPU load was not measured.
+
 ## Not measured yet
 
 - **Cold start**: needs a time-to-interactive probe that works in release builds (the dev logging that

@@ -58,7 +58,7 @@ to the player through a small bridge. If you remember one diagram, remember this
 
 ## The app is assembled from features
 
-The React app is a thin shell (`src/app`: layout, sidebar, player bar) plus a framework (`src/core`)
+The React app is a thin shell (`src/app`: layout, rail, tab bar, player) plus a framework (`src/core`)
 plus **features** (`src/features/<id>/`). Each feature default-exports `defineFeature({...})` and
 contributes to named extension points: routes, sidebar links, right-hand panels, overlays,
 providers, slots, palette commands, right-click entries, settings sections and extra windows.
@@ -178,10 +178,10 @@ the website uses.
   page owns the single player element.
 
 - **Material 3 Expressive colour.** `appearance/material.ts` turns one seed colour (the accent
-  preset, a custom colour, or the colour of the current album art) into a complete tonal scheme with
-  Google's `@material/material-color-utilities`: `SchemeExpressive`, 2025 spec, so the secondary and
-  tertiary colours are hue-shifted from the primary. Only the colour system is Material; the
-  components keep their own shapes, type and motion. The library chooses tones so each "on-" colour
+  preset, a custom colour, the system accent, or a colour of the current album art) into a complete tonal scheme with
+  Google's `@material/material-color-utilities`, 2025 spec, in the style the listener chose
+  (Expressive by default, Content for artwork), and the shell uses Material 3 Expressive shapes and
+  springy motion over glass surfaces. The library chooses tones so each "on-" colour
   is readable on its container; `tokens.test.ts` re-verifies WCAG AA for every text pairing across
   the presets and awkward seeds (pure yellow, blue, grey, near-black, near-white) in all three themes
   at standard, medium and high contrast. The scheme is written as CSS variables (`--color-primary`,
@@ -207,7 +207,7 @@ the website uses.
 Artist, album and playlist pages take the colours of their artwork or banner (`ThemedScope`). The
 image's average saturated colour seeds a Material scheme using the `content` variant, which keeps the
 seed's own hue (the app's Expressive scheme rotates hues, which would not look like the artwork). The
-scheme is written as CSS variables on the page's wrapper only, so the sidebar and player bar keep the
+scheme is written as CSS variables on the page's wrapper only, so the rail and player keep the
 user's accent, and it fades in and out because `.themed-scope` shares the colour transitions of
 `:root`. Grey artwork, an image that cannot be read, or the Settings switch fall back to the app's
 colours.
@@ -237,11 +237,11 @@ permission prompt).
 The shell follows Material's window size classes, with plain responsive classes and no separate code
 path (breakpoints `rail` = 600 px and `wide` = 840 px in `tokens.css`):
 
-- **Below 600 px:** one column. The sidebar entries become a floating tab bar under a floating
-  player card (cover, title, transport); macOS leaves room for the window buttons in the top bar.
-- **600 to 839 px:** an 80 px navigation rail (icon in a pill, label underneath) and a compact
-  player bar. Right-hand panels open full screen.
-- **840 px and up:** the full sidebar, the three-column player bar and side panels.
+- **Below 600 px:** one column. A floating tab bar under a mini player card (cover, title, transport
+  and a seek bar along its bottom edge); macOS leaves room for the window buttons in the top bar.
+- **600 px and up:** a glass navigation rail on the leading side (it opens into a full list) and a
+  floating dock under the page, which grows into the controls of Now Playing.
+- **840 px and up:** right-hand panels sit beside the page; below that they open full screen.
 
 Rows drop the album column below 600 px and play on one tap there. New UI should work at 360 px (the
 window's minimum width): `e2e/responsive.e2e.ts` runs at 375 and 700 px and fails on anything that
@@ -253,7 +253,7 @@ Video exists only in the player webview, so the video button switches YouTube's 
 audio-only mode and shows that window. While video is on, the bridge adds a constructed stylesheet
 (`inject/video-layout.ts`) that sizes YouTube's player element to fill the window, so the window
 shows the picture and not the whole page. It only lays out the official player: the stream, its
-controls and any ads are untouched. While an ad plays the player bar can show **Skip ad**; pressing it
+controls and any ads are untouched. While an ad plays the player can show **Skip ad**; pressing it
 asks the page to press its own Skip button (`skipAd`, only if the page offers one right now). Nothing
 is ever skipped, hidden or blocked on its own. Closing the window hides it, and the UI switches back to audio
 so frames are not decoded for a window nobody can see. The selectors it depends on are in
