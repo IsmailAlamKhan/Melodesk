@@ -29,8 +29,8 @@ export interface SlotMap {
   'topBar.center': object;
   /** Extra controls at the right end of the player bar. */
   'playerBar.end': object;
-  /** Extra sections in the sidebar, below the main navigation. */
-  'sidebar.sections': object;
+  /** Extra sections in the sidebar, below the main navigation. `compact` is the narrow rail. */
+  'sidebar.sections': { compact: boolean };
   /** Buttons on the right of the full-screen Now Playing header. */
   'nowPlaying.header': object;
   /** Tabs beside the artwork in full-screen Now Playing (queue, lyrics…); each item needs a label. */

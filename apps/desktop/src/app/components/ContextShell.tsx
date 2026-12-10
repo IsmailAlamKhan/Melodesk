@@ -29,7 +29,8 @@ export type Ctx =
 const TEXT_INPUTS = new Set(['text', 'search', 'url', 'email', 'password', 'tel', 'number']);
 
 export function describe(target: EventTarget | null): Ctx {
-  if (!(target instanceof HTMLElement)) return { kind: 'page' };
+  // Element, not HTMLElement: a click often lands on an icon, which is an SVG element.
+  if (!(target instanceof Element)) return { kind: 'page' };
   if (target.closest('[role="menu"], [data-radix-popper-content-wrapper]')) return { kind: 'none' };
   const field = target.closest('input, textarea, [contenteditable="true"]');
   if (field instanceof HTMLInputElement && TEXT_INPUTS.has(field.type))

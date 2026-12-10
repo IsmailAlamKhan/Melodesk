@@ -29,18 +29,18 @@ export function RadarCard() {
     if (hidden.data !== false) return null;
     return (
       <div className="bento-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-fg/[0.08] px-4 py-3">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className="flex min-w-60 flex-1 items-center gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
             <Disc3 className="size-5" />
           </span>
           <div className="min-w-0 flex-1 text-sm">
             <div className="font-semibold">{t('radar.title')}</div>
-            <p className="truncate text-xs text-fg-muted">
+            <p className="line-clamp-2 text-xs text-fg-muted">
               {t('radar.optIn', { name: source.label })}
             </p>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="ms-auto flex shrink-0 items-center gap-1.5">
           <Button
             variant="primary"
             size="sm"

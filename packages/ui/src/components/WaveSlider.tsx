@@ -106,16 +106,15 @@ export function WaveSlider({
             dragging ? 'h-7' : 'h-5',
           )}
         />
-        <span
-          aria-hidden
-          className={cn(
-            'wave-bubble pointer-events-none absolute bottom-full z-10 mb-1 rounded-2xl bg-accent px-2.5 py-1 text-xs font-bold whitespace-nowrap text-accent-fg tabular-nums shadow-lg',
-            dragging ? 'scale-100 opacity-100' : 'scale-50 opacity-0',
-          )}
-          style={{ left: `clamp(2rem, ${at}, calc(100% - 2rem))` }}
-        >
-          {format(value)} / {format(max)}
-        </span>
+        {dragging && (
+          <span
+            aria-hidden
+            className="wave-bubble pointer-events-none absolute bottom-full z-10 mb-1 rounded-2xl bg-accent px-2.5 py-1 text-xs font-bold whitespace-nowrap text-accent-fg tabular-nums shadow-lg"
+            style={{ left: `clamp(2.5rem, ${at}, calc(100% - 2.5rem))` }}
+          >
+            {format(value)} / {format(max)}
+          </span>
+        )}
       </RadixSlider.Root>
     </Tooltip>
   );

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { TRACK, emit, installTauri, sentCommands, startPlayback } from './mock-tauri';
+import { openPlayerMenu } from './player-menu';
 
 test.beforeEach(async ({ page }) => {
   await installTauri(page);
@@ -18,8 +19,9 @@ const volumes = async (page: Parameters<typeof sentCommands>[0]): Promise<number
 test('the volume follows the drag, not only the release, and the thumb moves with it', async ({
   page,
 }) => {
-  const slider = page.locator('footer').getByRole('slider', { name: 'Volume' });
-  const box = await page.locator('footer [data-slider-root]').last().boundingBox();
+  const menu = await openPlayerMenu(page);
+  const slider = menu.getByRole('slider', { name: 'Volume' });
+  const box = await menu.locator('[data-slider-root]').boundingBox();
   if (!box) throw new Error('no volume slider');
   const y = box.y + box.height / 2;
   await page.mouse.move(box.x + box.width * 0.5, y);
@@ -45,7 +47,8 @@ test('moving the volume while muted un-mutes', async ({ page }) => {
       sampledAt: Date.now(),
     },
   });
-  const box = await page.locator('footer [data-slider-root]').last().boundingBox();
+  const menu = await openPlayerMenu(page);
+  const box = await menu.locator('[data-slider-root]').boundingBox();
   if (!box) throw new Error('no volume slider');
   await page.mouse.click(box.x + box.width * 0.6, box.y + box.height / 2);
   await expect

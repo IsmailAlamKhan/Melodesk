@@ -1,4 +1,4 @@
-import { BROWSE_IDS } from '@melodesk/adapter';
+import { BROWSE_IDS, type Item } from '@melodesk/adapter';
 import { Tooltip, cn } from '@melodesk/ui';
 import { ListMusic, Plus } from 'lucide-react';
 import { NavLink } from 'react-router';
@@ -9,14 +9,54 @@ import { useT } from '../../i18n';
 import { routeForEndpoint } from '../../player/actions';
 import { usePlayerStore } from '../../player/store';
 
+/** The narrow rail has room for covers only; each says its name in a tooltip. */
+function PinnedCovers({ items, canAdd }: { items: Item[]; canAdd: boolean }) {
+  const t = useT();
+  if (!items.length && !canAdd) return null;
+  return (
+    <div className="mt-2 flex shrink-0 flex-col items-center gap-2 pb-2">
+      <div className="h-px w-8 bg-fg/10" />
+      {items.map((p) => (
+        <Tooltip key={p.key} label={p.title}>
+          <NavLink
+            to={routeForEndpoint(p.endpoint) ?? '#'}
+            aria-label={p.title}
+            className={({ isActive }) =>
+              cn(
+                'rounded-2xl p-0.5 transition-transform duration-(--duration-slow) ease-(--ease-spring) hover:scale-110',
+                isActive && 'ring-2 ring-accent',
+              )
+            }
+          >
+            <Artwork thumbnails={p.thumbnails} size={40} className="rounded-[14px]" />
+          </NavLink>
+        </Tooltip>
+      ))}
+      {canAdd && (
+        <Tooltip label={t('nav.newPlaylist')}>
+          <button
+            type="button"
+            aria-label={t('nav.newPlaylist')}
+            className="flex size-10 items-center justify-center rounded-[14px] bg-fg/[0.08] text-fg-muted transition-colors hover:bg-accent hover:text-accent-fg"
+            onClick={() => openDialog({ type: 'createPlaylist' })}
+          >
+            <Plus className="size-4" />
+          </button>
+        </Tooltip>
+      )}
+    </div>
+  );
+}
+
 /** The account's playlists in the sidebar, with a button to make a new one. */
-export function SidebarPlaylists() {
+export function SidebarPlaylists({ compact }: { compact: boolean }) {
   const t = useT();
   const loggedIn = usePlayerStore((s) => s.loggedIn);
   const playlists = useBrowse(BROWSE_IDS.libraryPlaylists, undefined);
   const items = loggedIn
     ? (playlists.data?.shelves.flatMap((s) => s.items).filter((i) => i.kind === 'playlist') ?? [])
     : [];
+  if (compact) return <PinnedCovers items={items} canAdd={loggedIn} />;
   return (
     <>
       <div className="mt-4 flex items-center justify-between px-4 text-[11px] font-semibold tracking-wider text-fg-subtle uppercase">
@@ -34,7 +74,7 @@ export function SidebarPlaylists() {
           </Tooltip>
         )}
       </div>
-      <div className="no-scrollbar mt-1.5 min-h-0 flex-1 overflow-y-auto px-3 pb-2">
+      <div className="mt-1.5 px-3 pb-2">
         {items.map((p) => (
           <NavLink
             key={p.key}

@@ -89,9 +89,11 @@ test('the main screens have no accessibility violations (dark)', async ({ page }
   await page.keyboard.press('?');
   await audit(page, 'keyboard shortcuts', found);
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Queue' }).first().click();
+  // Exact: the open panel has a "Queue tools" button of its own.
+  const queueButton = page.getByRole('button', { name: 'Queue', exact: true });
+  await queueButton.click();
   await audit(page, 'queue panel', found);
-  await page.getByRole('button', { name: 'Queue' }).first().click();
+  await queueButton.click();
   await page.getByRole('button', { name: 'Open now playing' }).click();
   await audit(page, 'now playing lyrics', found);
   for (const tab of ['Queue', 'Visualizer']) {

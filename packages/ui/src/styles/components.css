@@ -42,9 +42,13 @@
 }
 .wave-bubble {
   translate: -50% 0;
-  transition:
-    opacity var(--duration-base) var(--ease-out),
-    scale var(--duration-slow) var(--ease-spring);
+  animation: wave-bubble-in var(--duration-slow) var(--ease-spring);
+}
+@keyframes wave-bubble-in {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
 }
 :root[data-window-hidden] .wave-run {
   animation-play-state: paused;
@@ -143,6 +147,42 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .app-backdrop > span {
+    animation: none;
+  }
+}
+
+/* ---- Now Playing's cover ---- */
+/* The shape turns slowly while the song plays; the picture inside turns back, so it stays upright. */
+.np-spin,
+.np-spin > * {
+  animation: np-spin 60s linear infinite paused;
+}
+.np-spin > * {
+  animation-direction: reverse;
+}
+.np-spin[data-playing],
+.np-spin[data-playing] > * {
+  animation-play-state: running;
+}
+@keyframes np-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+:root[data-window-hidden] .np-spin,
+:root[data-window-hidden] .np-spin > * {
+  animation-play-state: paused;
+}
+:root[data-effects='reduced'] .np-spin,
+:root[data-effects='reduced'] .np-spin > * {
+  animation: none;
+}
+:root[data-effects='reduced'] .np-blur {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .np-spin,
+  .np-spin > * {
     animation: none;
   }
 }

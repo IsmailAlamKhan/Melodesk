@@ -12,7 +12,7 @@ export function ReloadBanner() {
   return (
     <div
       role="status"
-      className="fixed end-4 bottom-24 z-40 flex max-w-sm flex-col gap-2 rounded-2xl border border-border/60 bg-bg-elevated p-4 shadow-xl"
+      className="fixed end-4 bottom-[calc(var(--dock-space,5rem)+0.75rem)] z-40 flex max-w-sm flex-col gap-2 rounded-2xl border border-border/60 bg-bg-elevated p-4 shadow-xl"
     >
       <p className="text-sm">{t('sync.reload.body')}</p>
       <div className="flex justify-end gap-2">

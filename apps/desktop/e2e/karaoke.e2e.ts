@@ -8,7 +8,7 @@ const LRCLIB = {
 };
 
 async function openKaraoke(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Now playing', exact: true }).click();
+  await page.getByRole('button', { name: 'Open now playing' }).click();
   await page.getByRole('button', { name: 'Karaoke mode' }).first().click();
   await expect(page.getByRole('region', { name: 'Karaoke' })).toBeVisible();
 }

@@ -172,7 +172,7 @@ export function LyricsPanel({ large = false }: { large?: boolean } = {}) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       {!large && (
-        <div className="z-10 flex shrink-0 items-center justify-between gap-2 border-b border-fg/[0.07] bg-bg-elevated/75 px-4 py-2.5 backdrop-blur-md">
+        <div className="lyrics-bar z-10 flex shrink-0 items-center justify-between gap-2 border-b border-fg/[0.07] bg-bg-elevated/75 px-4 py-2.5 backdrop-blur-md">
           <div className="min-w-0 truncate text-xs font-medium text-fg-subtle">{title}</div>
           <LyricsToolbar
             hasTimedLines={hasTimed}
@@ -294,7 +294,7 @@ export function LyricsPanel({ large = false }: { large?: boolean } = {}) {
         </div>
       )}
       {large && (
-        <footer className="z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-fg/[0.07] bg-bg-elevated/45 px-5 py-2.5 backdrop-blur-xl">
+        <footer className="lyrics-bar z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-fg/[0.07] bg-bg-elevated/45 px-5 py-2.5 backdrop-blur-xl">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             {data.source && (
               <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] font-medium text-fg-subtle">
