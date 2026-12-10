@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.1](https://github.com/IsmailAlamKhan/Melodesk/compare/melodesk-v0.14.0...melodesk-v0.14.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* have lyrics and song info ready when you open them ([bf40f2e](https://github.com/IsmailAlamKhan/Melodesk/commit/bf40f2ec75afd4f54d03baa57264c1cd32bd543d))
+
 ## [0.14.0](https://github.com/IsmailAlamKhan/Melodesk/compare/melodesk-v0.13.3...melodesk-v0.14.0) (2026-12-10)
 
 
