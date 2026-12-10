@@ -66,7 +66,7 @@ export function ShelfView({ shelf }: { shelf: Shelf }) {
       {shelf.layout === 'carousel' && (
         <div
           ref={scroller}
-          className="flex gap-1 overflow-x-auto scroll-smooth px-1 pb-2 [scrollbar-width:none]"
+          className="flex gap-1 overflow-x-auto scroll-smooth px-1 pt-1 pb-2 [scrollbar-width:none]"
         >
           {shelf.items.map((item) => (
             <ItemCard key={item.key} item={item} />

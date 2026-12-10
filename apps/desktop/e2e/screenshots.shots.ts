@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { emit, installTauri, startPlayback, TRACK } from './mock-tauri';
+import { openSettings } from './settings-nav';
 
 const out = join(dirname(fileURLToPath(import.meta.url)), '../../../docs/screenshots');
 mkdirSync(out, { recursive: true });
@@ -27,6 +28,9 @@ const SAMPLE = {
   artworkUrl: 'https://i.ytimg.com/vi/sample/hq720.jpg',
 };
 
+// The getting-started and new-releases cards are for a first visit; the pictures show every day.
+const SEEN = { 'first-run:dismissed': '1', 'radar:dismissed': '1' };
+
 async function shot(page: Page, name: string): Promise<void> {
   await page.waitForTimeout(500);
   await page.screenshot({ path: join(out, `${name}.png`) });
@@ -40,10 +44,11 @@ async function enableLrclib(scope: Page | Locator): Promise<void> {
 }
 
 test('home', async ({ page }) => {
-  await installTauri(page);
+  await installTauri(page, { home: 'browse-artist', kv: SEEN });
   await page.goto('/');
   await startPlayback(page, { positionS: 62, track: SAMPLE });
-  await expect(page.getByRole('heading', { name: 'Indian Music' })).toBeVisible();
+  await emit(page, { type: 'ready', bridgeVersion: '0.1.0', protocolVersion: 1, loggedIn: true });
+  await expect(page.getByRole('region', { name: 'Top songs' })).toBeVisible();
   await shot(page, 'home');
 });
 
@@ -72,11 +77,12 @@ test('karaoke', async ({ page }) => {
   await installTauri(page, { lrclib: LRCLIB });
   await page.goto('/');
   await startPlayback(page, { positionS: 13.4, track: SAMPLE });
-  await page.getByRole('button', { name: 'Now playing', exact: true }).click();
+  await page.getByRole('button', { name: 'Open now playing' }).click();
   await page.getByRole('button', { name: 'Karaoke mode' }).first().click();
   const karaoke = page.getByRole('region', { name: 'Karaoke' });
   await enableLrclib(karaoke);
   await expect(karaoke.getByText('Carry me past the edge of June')).toBeVisible();
+  console.log('scroll', await karaoke.evaluate((e) => [e.scrollLeft, e.scrollTop]));
   await shot(page, 'karaoke');
 });
 
@@ -93,10 +99,11 @@ test('light theme with a custom accent', async ({ page }) => {
       }),
     );
   });
-  await installTauri(page);
+  await installTauri(page, { home: 'browse-artist', kv: SEEN });
   await page.goto('/');
   await startPlayback(page, { positionS: 62, track: SAMPLE });
-  await expect(page.getByRole('heading', { name: 'Indian Music' })).toBeVisible();
+  await emit(page, { type: 'ready', bridgeVersion: '0.1.0', protocolVersion: 1, loggedIn: true });
+  await expect(page.getByRole('region', { name: 'Top songs' })).toBeVisible();
   await emit(page, {
     type: 'flags',
     flags: {
@@ -112,7 +119,7 @@ test('light theme with a custom accent', async ({ page }) => {
 });
 
 test('right-click menus', async ({ page }) => {
-  await installTauri(page);
+  await installTauri(page, { kv: SEEN });
   await page.goto('/');
   await startPlayback(page, { positionS: 62, track: SAMPLE });
   await expect(page.getByRole('heading', { name: 'Indian Music' })).toBeVisible();
@@ -133,12 +140,8 @@ test('settings', async ({ page }) => {
   await installTauri(page);
   await page.goto('/');
   await startPlayback(page, { positionS: 62, track: SAMPLE });
-  await page
-    .getByRole('navigation', { name: 'Primary' })
-    .getByRole('link', { name: 'Settings' })
-    .click();
-  await expect(page.getByRole('heading', { name: 'Appearance' })).toBeVisible();
-  await page.getByRole('heading', { name: 'Appearance' }).scrollIntoViewIfNeeded();
+  await openSettings(page, 'Appearance');
+  await expect(page.getByRole('heading', { name: 'Appearance' }).first()).toBeVisible();
   await shot(page, 'settings');
 });
 
@@ -152,14 +155,44 @@ test('playlist page', async ({ page }) => {
 });
 
 test('card hover', async ({ page }) => {
-  await installTauri(page);
+  await installTauri(page, { kv: SEEN });
   await page.goto('/');
   await startPlayback(page, { positionS: 62, track: SAMPLE });
   await expect(page.getByRole('heading', { name: 'Indian Music' })).toBeVisible();
-  await page.mouse.move(512, 280, { steps: 6 });
+  const card = page.getByRole('region', { name: 'Indian Music' }).getByRole('link').nth(2);
+  const box = await card.boundingBox();
+  if (!box) throw new Error('no card');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 6 });
   await page.waitForTimeout(600);
   await page.screenshot({
     path: join(out, 'card-hover.png'),
-    clip: { x: 220, y: 130, width: 760, height: 300 },
+    clip: { x: box.x - 220, y: box.y - 40, width: 640, height: box.height + 90 },
+  });
+});
+
+test('now playing', async ({ page }) => {
+  await installTauri(page, { lrclib: LRCLIB });
+  await page.goto('/');
+  await startPlayback(page, { positionS: 14, track: SAMPLE });
+  await page.getByRole('button', { name: 'Open now playing' }).click();
+  const view = page.getByRole('region', { name: /now playing/iu });
+  await enableLrclib(view);
+  await expect(view.getByText('Streetlights hum a quiet tune').first()).toBeVisible();
+  await shot(page, 'now-playing');
+});
+
+test.describe('narrow window', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('mini player and Now Playing', async ({ page }) => {
+    await installTauri(page, { home: 'browse-artist', kv: SEEN });
+    await page.goto('/');
+    await startPlayback(page, { positionS: 62, track: SAMPLE });
+    await emit(page, { type: 'ready', bridgeVersion: '0.1.0', protocolVersion: 1, loggedIn: true });
+    await expect(page.getByRole('region', { name: 'Top songs' })).toBeVisible();
+    await shot(page, 'phone');
+    await page.getByRole('button', { name: 'Open now playing' }).click();
+    await expect(page.getByRole('region', { name: /now playing/iu })).toBeVisible();
+    await shot(page, 'phone-now-playing');
   });
 });
